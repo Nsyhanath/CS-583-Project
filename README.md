@@ -21,6 +21,25 @@ Strike Zone is a game that puts a twist on bowling. Although there exists bowlin
 ▶ **[Watch the demo video on YouTube](https://youtu.be/Stta99YPXJc)**
 
 ---
+ 
+**Getting Started:**
+* Open the project with **Unity 6000.6.2f1**. Older versions (like 6000.2) show a "Project has invalid dependencies" error and none of the scripts will load. In Unity Hub, click the version next to the project and pick 6000.6.2f1.
+* Open `Assets/Scenes/TitleScreen.unity` and press **Play**, or open `Assets/Scenes/BowlingAlley.unity` to go straight to the lane.
+* To set up or rebuild the scenes, click **Strike Zone** in Unity's top menu bar and choose **Build Title Screen Scene** or **Build Bowling Alley Scene**. If Unity asks to import **TMP Essential Resources**, click **Import**, then run the menu item again.
+* Rebuilding replaces the scene from scratch, so anything added to it by hand is lost, including the **Placement Bar** and **Power Bar** under HUD. Commit your work before rebuilding, and only rebuild if the scene is missing or broken.
+
+---
+
+
+**How to Play (Bowling Alley):**
+1. **Placement:** A marker slides across the bar at the top of the screen and the ball slides along the foul line with it. Press **Space** to lock where the ball starts. Green is the center of the lane, then orange, then red on the outside.
+2. **Power:** A bar pops up next to the ball and fills from red at the bottom to green at the top. Press **Space** to throw. The higher it is, the faster the ball goes.
+3. **While rolling:** Hold **A** or **D** to steer the ball a little before it reaches the arrows.
+ 
+Other keys: **1 / 2 / 3** switch between the 8, 12 and 16 lb balls, **R** resets all the pins, **C** clears fallen pins, and **Esc** goes back to the title screen. Heavier balls hit harder, but both meters move faster with them, so they are harder to time.
+ 
+---
+
 
 **Goals for the Game:**
 * Add a line that correlates to where the ball will be released from the foul line up to the target arrows.
@@ -35,7 +54,7 @@ Strike Zone is a game that puts a twist on bowling. Although there exists bowlin
 
 **Goals/Responsibility per Group Member:**
 * Nathan Syhanath: Work on fine tuning the UI for the menu and the HUD in game, adding any additional information the bowler could use to their advantage.
-* Jonathan Hoang: Continue to touch up on art designs of the lanes, create multiple bowling balls, and how the bowling ball and bowling pins react to each other.
+* Jonathan Hoang: Continue to touch up on art designs of the lanes, create multiple bowling balls, and how the bowling ball and bowling pins react to each other. Created the throw meter functions, including the placement meter and the power meter, along with their gradient bars and the power bar that follows the ball.
 * Perfect Phanitchaleun: Create the music that plays in the menu as well as when the bowler strikes/spares/gutters.
 * Charles Kim: Provide quality assurance that bowling game replicates real life bowling and work on the physics/reaction of the bowling ball.
 * Nico ReyasBautista: Assist with UI/HUD and art design to reduce workload of the other members.
