@@ -27,8 +27,9 @@ namespace StrikeZone
     ///   It only talks to BowlingLane (PlaceBall, State, CurrentBall, config).
     ///   It does not change any lane code.
     ///   While this meter is running it turns off DebugThrower so Space doesn't throw the ball.
-    ///   After the player locks, DebugThrower turns back on and the next Space throws.
-    ///   Once the power meter exists, it will take over that second Space press.
+    ///   After the player locks, one of two things happens:
+    ///     With the PowerMeter in the scene, uncheck "Enable Debug Thrower After Lock" and the power meter takes over.
+    ///     Without it, DebugThrower turns back on and the next Space throws (handy for testing this meter alone).
     ///
     /// Scene setup:
     ///   Put this on an empty GameObject (ours is called "Meters") and fill in the Links in the Inspector.
@@ -36,6 +37,8 @@ namespace StrikeZone
     ///   The bar is a dark frame. Red Zone sits inside it with a small border, and the marker sweeps across the Red Zone.
     ///   Red Zone, Orange Zone, Green Zone and Marker must be children of the bar so their positions are measured from the bar's center.
     ///   Hierarchy order matters for drawing: Red Zone, Orange Zone, Green Zone, then Marker (last one draws on top).
+    ///   With "Hide After Lock" on, the whole bar (and anything inside it) disappears once the player locks,
+    ///   so only the power meter is on screen. It comes back when the next throw starts.
     /// </summary>
     public class PlacementMeter : MonoBehaviour
     {
@@ -69,6 +72,13 @@ namespace StrikeZone
         [Tooltip("How many times per second the marker crosses the bar. Higher = harder. Divided by the ball's Control, so heavy balls sweep faster.")]
         public float sweepsPerSecond = 0.8f;
 
+        [Header("Hand off")]
+        [Tooltip("On: after locking, DebugThrower's Space throws the ball. Turn this OFF when the PowerMeter is in the scene.")]
+        public bool enableDebugThrowerAfterLock = true;
+
+        [Tooltip("Hide the placement bar once it's locked, so only the power meter shows. It comes back for the next throw.")]
+        public bool hideAfterLock = true;
+
         // ------------------------------------------------------------
         // Results (other scripts can read these after the player locks)
         // ------------------------------------------------------------
@@ -95,12 +105,20 @@ namespace StrikeZone
         // Set when the player locks. We wait one frame before turning DebugThrower back on (see Update).
         bool enableDebugNextFrame;
 
+        // Fades the whole bar in and out. A CanvasGroup's alpha applies to every UI child at once.
+        // We use alpha instead of turning the object off, because turning it off would also stop this script.
+        CanvasGroup group;
+
         // ------------------------------------------------------------
         // Unity events
         // ------------------------------------------------------------
 
         void Start()
         {
+            // Add a CanvasGroup to the bar if it doesn't have one, so we can hide it.
+            group = bar.GetComponent<CanvasGroup>();
+            if (group == null) group = bar.gameObject.AddComponent<CanvasGroup>();
+
             StartPlacing();
             lastState = lane.State;
         }
@@ -147,6 +165,7 @@ namespace StrikeZone
         {
             Locked = false;
             timer = 0.5f; // 0.5 starts the marker (and ball) in the middle
+            if (group != null) group.alpha = 1f; // show the bar again for the new throw
             if (debugThrower != null) debugThrower.enabled = false;
         }
 
@@ -183,7 +202,11 @@ namespace StrikeZone
 
             Zone = ZoneAt(marker.anchoredPosition.x);
 
-            enableDebugNextFrame = true;
+            // Hide the bar so the power meter has the screen to itself.
+            if (hideAfterLock) group.alpha = 0f;
+
+            // Only hand Space back to DebugThrower if no power meter is taking over.
+            enableDebugNextFrame = enableDebugThrowerAfterLock;
             Debug.Log($"Placement locked: board {lane.Board}, accuracy {Accuracy:P0}, zone {Zone}");
         }
 

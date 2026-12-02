@@ -10,10 +10,17 @@ namespace StrikeZone
     /// Unity's UI Image can only show one flat color, so this script builds a small texture
     /// from a Gradient and shows it on a RawImage.
     ///
-    /// The gradient is MIRRORED around the center of the bar:
-    ///   Left end of the gradient editor  = center of the bar (the green target)
-    ///   Right end of the gradient editor = both outer edges of the bar
-    /// So you only design one half and both sides match.
+    /// Two ways to lay out the colors:
+    ///   Mirrored ON (placement bar): the gradient is mirrored around the center of the bar.
+    ///     Left end of the gradient editor  = center of the bar (the green target)
+    ///     Right end of the gradient editor = both outer edges of the bar
+    ///     So you only design one half and both sides match.
+    ///   Mirrored OFF (power bar): the gradient runs once from one end to the other.
+    ///     Left end of the gradient editor = bottom (or left), right end = top (or right).
+    /// Vertical ON runs the colors bottom to top instead of left to right.
+    ///
+    /// To use the exact same colors on two bars, right-click the Gradient field on one, choose Copy,
+    /// then right-click the Gradient on the other and choose Paste.
     ///
     /// Lining the colors up with the meter's zones:
     ///   A zone's edge sits at (zone width / red track width) in the gradient.
@@ -30,8 +37,17 @@ namespace StrikeZone
     [RequireComponent(typeof(RawImage))]
     public class MeterGradient : MonoBehaviour
     {
-        [Tooltip("Left = center of the bar, right = outer edges. Mirrored so both sides match.")]
+        [Tooltip("Mirrored: left = center of the bar, right = outer edges. Not mirrored: left = start, right = end.")]
         public Gradient gradient = DefaultGradient();
+
+        [Tooltip("On: colors go bottom to top. Off: left to right.")]
+        public bool vertical = false;
+
+        [Tooltip("On: the gradient is mirrored around the middle (placement bar). Off: it runs once end to end (power bar).")]
+        public bool mirrored = true;
+
+        [Tooltip("Runs the colors the other way. Example: on the power bar, turn this on to put green at the top instead of the bottom.")]
+        public bool flip = false;
 
         [Tooltip("How many color samples across the bar. 256 is plenty.")]
         [Range(32, 1024)] public int resolution = 256;
@@ -66,27 +82,37 @@ namespace StrikeZone
         /// <summary>Rebuilds the gradient texture and puts it on the RawImage.</summary>
         void Redraw()
         {
-            // Make the texture the first time, or resize it if the resolution changed.
+            // A horizontal bar is a texture that is wide and 1 pixel tall. A vertical bar is the opposite.
+            int width = vertical ? 1 : resolution;
+            int height = vertical ? resolution : 1;
+
+            // Make the texture the first time, or resize it if the size changed.
             if (texture == null)
             {
-                texture = new Texture2D(resolution, 1, TextureFormat.RGBA32, false)
+                texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
                 {
                     wrapMode = TextureWrapMode.Clamp,
                     filterMode = FilterMode.Bilinear, // blends neighboring pixels so the gradient looks smooth
                     hideFlags = HideFlags.HideAndDontSave
                 };
             }
-            else if (texture.width != resolution)
+            else if (texture.width != width || texture.height != height)
             {
-                texture.Reinitialize(resolution, 1);
+                texture.Reinitialize(width, height);
             }
 
-            // Fill the texture one pixel at a time, left to right.
-            for (int x = 0; x < resolution; x++)
+            // Fill the texture one pixel at a time along the bar.
+            for (int i = 0; i < resolution; i++)
             {
-                float u = x / (resolution - 1f);            // 0 = left edge of the bar, 1 = right edge
-                float distance = Mathf.Abs(u - 0.5f) * 2f;  // 0 = center, 1 = either edge
-                texture.SetPixel(x, 0, gradient.Evaluate(distance));
+                float u = i / (resolution - 1f); // 0 = start of the bar (left or bottom), 1 = end (right or top)
+
+                // Mirrored: measure distance from the middle (0 = center, 1 = either end).
+                // Not mirrored: just use how far along the bar we are.
+                float g = mirrored ? Mathf.Abs(u - 0.5f) * 2f : u;
+                if (flip) g = 1f - g;
+
+                if (vertical) texture.SetPixel(0, i, gradient.Evaluate(g));
+                else texture.SetPixel(i, 0, gradient.Evaluate(g));
             }
             texture.Apply();
 
