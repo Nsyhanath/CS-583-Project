@@ -7,6 +7,8 @@ namespace StrikeZone.EditorTools
     {
         static void BuildCelebration(BowlingLane lane, BowlingGame game, Canvas hud)
         {
+            // The director builds its overlay and dancing pins at runtime, the first time they're needed.
+            lane.gameObject.AddComponent<CelebrationDirector>();
         }
     }
 }
