@@ -37,6 +37,8 @@ Strike Zone is a game that puts a twist on bowling. Although there exists bowlin
 3. **While rolling:** Hold **A** or **D** to steer the ball a little before it reaches the arrows.
 4. **Scoring:** The TV to the right of the lane shows all 10 frames, the current score, and the best completed game on this device. Press **I** to inspect the TV and **I** again to return to the lane. The game ends after 10 frames, including any bonus balls earned in the tenth. Press **R** at game over to play again.
 5. **Camera:** Press **V** to switch between Bowler POV (behind the ball), Audience POV (a raised seat that pans and zooms with the ball) and Ball POV (riding on the ball). The choice is remembered. A strike gets a slow orbit around the pin deck.
+6. **Celebrations:** Spares, strikes, doubles, turkeys, longer streaks, a perfect game and a new high score each get their own celebration, with dancing pins. Press **Space** or **Enter** to skip one.
+7. **Sound:** Press **M** to mute or unmute. Sound effects are synthesized placeholders until real clips are added. To add music or replace an effect, drag clips into **Assets/StrikeZone/Resources/StrikeZoneSounds** (see `Assets/StrikeZone/Audio/Music/README.md`).
  
 Other keys: **1 / 2 / 3** switch between the 8, 12 and 16 lb balls, and **Esc** goes back to the title screen. Heavier balls hit harder, and both meters move faster with them.
  
