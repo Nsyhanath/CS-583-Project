@@ -12,3 +12,72 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e2888591d5a3461e9f308cbc98c0b885, type: 3}
   m_Name: StrikeZoneSounds
   m_EditorClassIdentifier: Assembly-CSharp::StrikeZone.SoundLibrary
+  titleAmbience:
+    clip: {fileID: 8300000, guid: b81f4959374146369dc0d54d51a8f1fa, type: 3}
+    volume: 0.5
+  alleyAmbience:
+    clip: {fileID: 8300000, guid: cf0683aff2484b2b8e115c58db893bc0, type: 3}
+    volume: 0.35
+  pinCrash:
+    clips:
+    - {fileID: 8300000, guid: 5300657876674c568171e18ad43b9b8c, type: 3}
+    - {fileID: 8300000, guid: 09bbb651e1734dbeaf30233bdaf1173e, type: 3}
+    volume: 1
+    pitchVariation: 0.06
+  pinHit:
+    clips:
+    - {fileID: 8300000, guid: a868c5f7bfff4bb59a397d5018ad917a, type: 3}
+    - {fileID: 8300000, guid: c9dd496075a94554bbad98e62c621f3a, type: 3}
+    - {fileID: 8300000, guid: 4f2aec2808454248938ab446b9ce30a1, type: 3}
+    volume: 1
+    pitchVariation: 0
+  pinClatter:
+    clips:
+    - {fileID: 8300000, guid: a24b6af3e99547e8b544f7afec707a3c, type: 3}
+    - {fileID: 8300000, guid: 9c1739d4d7504bc1b3a4edd219ffccd6, type: 3}
+    - {fileID: 8300000, guid: 9f445b61083946deb6fdfc61dfca258c, type: 3}
+    - {fileID: 8300000, guid: be9a16c2039d4babae9edfe632f0d000, type: 3}
+    - {fileID: 8300000, guid: b6ad42f0cdbb47f68c3df0fa31bf047c, type: 3}
+    - {fileID: 8300000, guid: 1a6caeb79a8241d1a919a7a80f8632b9, type: 3}
+    - {fileID: 8300000, guid: 510bb6508f3f4c8faf6aa9ec2ba7b5b2, type: 3}
+    - {fileID: 8300000, guid: e6fe5607b4564a6cb47fcda2762c52af, type: 3}
+    - {fileID: 8300000, guid: 49eacd879350401bb50c7a205ae4f2b1, type: 3}
+    - {fileID: 8300000, guid: 417e084fe1e74b1789f49d4a4d479481, type: 3}
+    volume: 0.8
+    pitchVariation: 0
+  pinDeck:
+    clips:
+    - {fileID: 8300000, guid: aa6ee63aa6424b879f9a0d44357c1e1d, type: 3}
+    - {fileID: 8300000, guid: 057363fae9594f80bcc557e936c369d4, type: 3}
+    - {fileID: 8300000, guid: 8e557b3a71394e84b0cbeb412495adfa, type: 3}
+    - {fileID: 8300000, guid: 369aab10f1714ea2b89622f8e436c086, type: 3}
+    - {fileID: 8300000, guid: 43d9ac2b063842e78a11d8b3b5e324e6, type: 3}
+    - {fileID: 8300000, guid: f2400f5aecc04046b3bed4aaa218cf94, type: 3}
+    - {fileID: 8300000, guid: 658d085816e44623a5a5d3455879c638, type: 3}
+    volume: 0.7
+    pitchVariation: 0
+  pinTopple:
+    clips:
+    - {fileID: 8300000, guid: 97ce2ffd929e471497f2533976155fdd, type: 3}
+    - {fileID: 8300000, guid: 4192fcf2ebd64eeb9124f5cc156438ea, type: 3}
+    - {fileID: 8300000, guid: 9f7db7d0bbb741f5be4ea4fc942471be, type: 3}
+    - {fileID: 8300000, guid: 5158a0f6caf44a168bab21bcca80d4f2, type: 3}
+    - {fileID: 8300000, guid: e4bb6d88b1b04a7c913e0492fc5f74a2, type: 3}
+    - {fileID: 8300000, guid: 4e25d1dcaf5c4195b3f128348b6e1864, type: 3}
+    volume: 0.55
+    pitchVariation: 0
+  cheer:
+    clips:
+    - {fileID: 8300000, guid: 5328cc3d634e48559acdf8086fbb2f5c, type: 3}
+    volume: 0.7
+    pitchVariation: 0.03
+  cheerBig:
+    clips:
+    - {fileID: 8300000, guid: e54420694f3941dc9c3eee40c97aec37, type: 3}
+    volume: 0.8
+    pitchVariation: 0.03
+  applause:
+    clips:
+    - {fileID: 8300000, guid: a58952d317f94e9ea499167ed85a13a6, type: 3}
+    volume: 0.6
+    pitchVariation: 0.03

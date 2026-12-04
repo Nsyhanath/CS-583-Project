@@ -24,8 +24,10 @@ namespace StrikeZone
         const string MutedKey = "StrikeZone.Muted";
         const string TitleScene = "TitleScreen";
         const string AlleyScene = "BowlingAlley";
-        const int Voices = 10;
+        const int Voices = 24; // a strike can set off twenty-odd pin sounds in half a second
         const float CrossfadeSeconds = 1.2f;
+        const float AmbienceFadeSeconds = 1.5f;
+        const float LongSoundSeconds = 2f;
 
         public static AudioManager Instance { get; private set; }
 
@@ -37,6 +39,12 @@ namespace StrikeZone
         AudioSource currentMusic;
         MusicTrack currentTrack;
         Coroutine fade;
+        // Two ambience sources: one plays while the other fades out, both on a scene change and each time
+        // the clip comes round to its start again.
+        readonly AudioSource[] ambience = new AudioSource[2];
+        readonly float[] ambienceGain = new float[2];
+        readonly float[] ambienceLevel = new float[2];
+        int ambienceIndex;
         AudioListener ownListener;
         float musicVolume = 0.7f;
         float sfxVolume = 1f;
@@ -47,10 +55,20 @@ namespace StrikeZone
 
         // ---------- Static shortcuts ----------
 
-        /// <summary>Plays a sound effect. Scale is an extra volume multiplier (for example, a harder hit is louder).</summary>
-        public static void Play(Sfx sound, float scale = 1f)
+        /// <summary>
+        /// Plays a sound effect. Scale is an extra volume multiplier (a harder hit is louder), pan places it
+        /// between the left (-1) and right (1) speaker, and pitch above 1 makes it higher (a lighter knock).
+        /// </summary>
+        public static void Play(Sfx sound, float scale = 1f, float pan = 0f, float pitch = 1f)
         {
-            if (Instance != null) Instance.PlaySfx(sound, scale);
+            if (Instance != null) Instance.PlaySfx(sound, scale, pan, pitch);
+        }
+
+        /// <summary>True when the sound library has a recording for this sound, not just the built-in one.</summary>
+        public static bool HasClips(Sfx sound)
+        {
+            var slot = Instance != null ? Instance.Library.Slot(sound) : null;
+            return slot != null && slot.clips != null && slot.clips.Length > 0 && slot.clips[0] != null;
         }
 
         public static float MusicVolume
@@ -117,6 +135,8 @@ namespace StrikeZone
             musicA = NewSource("Music A", true);
             musicB = NewSource("Music B", true);
             currentMusic = musicA;
+            ambience[0] = NewSource("Ambience A", false);
+            ambience[1] = NewSource("Ambience B", false);
 
             SceneManager.sceneLoaded += OnSceneLoaded;
         }
@@ -161,6 +181,10 @@ namespace StrikeZone
             if (scene.name == TitleScene) PlayMusic(Library.titleMusic);
             else if (scene.name == AlleyScene) PlayMusic(Library.alleyMusic);
 
+            if (scene.name == TitleScene) PlayAmbience(Library.titleAmbience);
+            else if (scene.name == AlleyScene) PlayAmbience(Library.alleyAmbience);
+            else PlayAmbience(null);
+
             // The scene builder adds LaneAudio. This covers a scene that was saved before it did.
             var lane = FindAnyObjectByType<BowlingLane>();
             if (lane != null && lane.GetComponent<LaneAudio>() == null) lane.gameObject.AddComponent<LaneAudio>();
@@ -168,7 +192,7 @@ namespace StrikeZone
 
         // ---------- Sound effects ----------
 
-        void PlaySfx(Sfx sound, float scale)
+        void PlaySfx(Sfx sound, float scale, float pan, float pitch)
         {
             var slot = Library.Slot(sound);
             if (slot == null) return;
@@ -177,11 +201,19 @@ namespace StrikeZone
             if (slot.clips != null && slot.clips.Length > 0) clip = slot.clips[Random.Range(0, slot.clips.Length)];
             if (clip == null) clip = PlaceholderSounds.Get(sound);
 
+            // Take the next voice in turn, but step over one that is in the middle of a long sound
+            // (a crowd cheer), so a burst of pin hits doesn't cut it off.
             var voice = voices[nextVoice];
-            nextVoice = (nextVoice + 1) % voices.Length;
+            for (int i = 0; i < voices.Length; i++)
+            {
+                voice = voices[nextVoice];
+                nextVoice = (nextVoice + 1) % voices.Length;
+                if (!(voice.isPlaying && voice.clip != null && voice.clip.length > LongSoundSeconds)) break;
+            }
             voice.Stop();
             voice.clip = clip;
-            voice.pitch = 1f + Random.Range(-slot.pitchVariation, slot.pitchVariation);
+            voice.pitch = pitch * (1f + Random.Range(-slot.pitchVariation, slot.pitchVariation));
+            voice.panStereo = Mathf.Clamp(pan, -1f, 1f);
             voice.volume = Mathf.Clamp01(slot.volume * scale * sfxVolume);
             voice.Play();
         }
@@ -225,8 +257,51 @@ namespace StrikeZone
 
         float TargetMusicVolume() => (currentTrack != null ? currentTrack.volume : 0f) * musicVolume * duck;
 
+        // ---------- Ambience ----------
+
+        /// <summary>Crossfades to a room-noise track. Null or an empty track fades to silence.</summary>
+        public void PlayAmbience(AmbienceTrack track)
+        {
+            var clip = track != null ? track.clip : null;
+            var current = ambience[ambienceIndex];
+            if (current.clip == clip && (clip == null || current.isPlaying)) return;
+            StartAmbience(clip, track != null ? track.volume : 0f);
+        }
+
+        void StartAmbience(AudioClip clip, float level)
+        {
+            ambienceIndex = 1 - ambienceIndex;
+            var source = ambience[ambienceIndex];
+            source.Stop();
+            source.clip = clip;
+            source.time = 0f;
+            ambienceGain[ambienceIndex] = 0f;
+            ambienceLevel[ambienceIndex] = level;
+            source.volume = 0f;
+            if (clip != null) source.Play();
+        }
+
+        void UpdateAmbience()
+        {
+            // Near the end of the clip, start it again on the other source and fade across the join.
+            var current = ambience[ambienceIndex];
+            if (current.clip != null && current.isPlaying && current.clip.length > AmbienceFadeSeconds * 3f
+                && current.time >= current.clip.length - AmbienceFadeSeconds)
+                StartAmbience(current.clip, ambienceLevel[ambienceIndex]);
+
+            for (int i = 0; i < ambience.Length; i++)
+            {
+                float target = i == ambienceIndex && ambience[i].clip != null ? 1f : 0f;
+                ambienceGain[i] = Mathf.MoveTowards(ambienceGain[i], target, Time.unscaledDeltaTime / AmbienceFadeSeconds);
+                ambience[i].volume = ambienceGain[i] * ambienceLevel[i] * sfxVolume;
+                if (i != ambienceIndex && ambienceGain[i] <= 0f && ambience[i].isPlaying) ambience[i].Stop();
+            }
+        }
+
         void Update()
         {
+            UpdateAmbience();
+
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.mKey.wasPressedThisFrame) Muted = !muted;
 
