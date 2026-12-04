@@ -336,6 +336,7 @@ GameObject:
   m_Component:
   - component: {fileID: 235745684}
   - component: {fileID: 235745683}
+  - component: {fileID: 235745685}
   m_Layer: 0
   m_Name: Bowling Lane
   m_TagString: Untagged
@@ -360,6 +361,22 @@ MonoBehaviour:
   pinSetter: {fileID: 1743461999}
   startingBall: {fileID: 11400000, guid: d20f88f3f5588489da0f0ea8d0bc728a, type: 2}
   physicsStep: 0.01
+--- !u!114 &235745685
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 235745682}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee4300fc687948c198fda49e369067aa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::StrikeZone.BowlingGame
+  hud: {fileID: 12450834}
+  scoreboardPosition: {x: 1.14, y: 1.34, z: 2.75}
+  scoreboardCabinet: {fileID: 2100000, guid: ea48c5422f0a14b2888593a75a3b9c38, type: 2}
+  pinsetterDelay: 1.5
 --- !u!4 &235745684
 Transform:
   m_ObjectHideFlags: 0
@@ -1090,12 +1107,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StrikeZone.LaneCamera
   lane: {fileID: 235745683}
-  behindOffset: {x: 0.1, y: 0.62, z: -1.7}
+  behindOffset: {x: 0, y: 0.62, z: -1.7}
   followHeight: 0.6
   followDistance: 1.9
   followStopZ: 13.5
   pinCamDelay: 1.5
-  pinCamPosition: {x: 0.45, y: 0.7, z: 16.4}
+  pinCamPosition: {x: 0, y: 0.7, z: 16.4}
   sharpness: 3.5
 --- !u!81 &583671628
 AudioListener:
@@ -1164,8 +1181,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 583671626}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.011579072, y: -0.007885171, z: 0.000091311915, w: 0.9999019}
-  m_LocalPosition: {x: 0.37, y: 0.62, z: -2}
+  m_LocalRotation: {x: 0.011580, y: 0, z: 0, w: 0.999933}
+  m_LocalPosition: {x: 0, y: 0.62, z: -2}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4422,9 +4439,9 @@ RectTransform:
   - {fileID: 1602643500}
   m_Father: {fileID: 12450835}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -0.000038146973, y: 150}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 0, y: 118}
   m_SizeDelta: {x: 750, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1603200889
@@ -4485,7 +4502,7 @@ MonoBehaviour:
   greenZone: {fileID: 1077345541}
   marker: {fileID: 1602643500}
   sweepsPerSecond: 0.8
-  enableDebugThrowerAfterLock: 1
+  enableDebugThrowerAfterLock: 0
   hideAfterLock: 1
 --- !u!1 &1611872288
 GameObject:
@@ -5814,7 +5831,6 @@ GameObject:
   - component: {fileID: 2122280989}
   - component: {fileID: 2122280988}
   - component: {fileID: 2122280987}
-  - component: {fileID: 2122280986}
   m_Layer: 0
   m_Name: Power Bar
   m_TagString: Untagged
@@ -5837,26 +5853,11 @@ RectTransform:
   - {fileID: 2001650614}
   m_Father: {fileID: 12450835}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 1, y: 0.5}
-  m_AnchorMax: {x: 1, y: 0.5}
-  m_AnchoredPosition: {x: -120, y: 573.99994}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 76, y: 100}
   m_SizeDelta: {x: 40, y: 200}
   m_Pivot: {x: 0.5, y: 0}
---- !u!114 &2122280986
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2122280984}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: edacff7e7d089e144aec3989d2339144, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::StrikeZone.FollowBallUI
-  target: {fileID: 537029381}
-  worldOffset: {x: 0.3, y: 0.35, z: 0}
-  screenOffset: {x: 0, y: 0}
 --- !u!114 &2122280987
 MonoBehaviour:
   m_ObjectHideFlags: 0

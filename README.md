@@ -32,11 +32,12 @@ Strike Zone is a game that puts a twist on bowling. Although there exists bowlin
 
 
 **How to Play (Bowling Alley):**
-1. **Placement:** A marker slides across the bar at the top of the screen and the ball slides along the foul line with it. Press **Space** to lock where the ball starts. Green is the center of the lane, then orange, then red on the outside.
-2. **Power:** A bar pops up next to the ball and fills from red at the bottom to green at the top. Press **Space** to throw. The higher it is, the faster the ball goes.
+1. **Placement:** A marker slides across the bar at the bottom of the screen and the ball slides along the foul line with it. Press **Space** to lock where the ball starts. Green is the center of the lane, then orange, then red on the outside.
+2. **Power:** A bar at the lower left fills from red at the bottom to green at the top. Press **Space** to throw. The higher it is, the faster the ball goes.
 3. **While rolling:** Hold **A** or **D** to steer the ball a little before it reaches the arrows.
+4. **Scoring:** The TV to the right of the lane shows all 10 frames, the current score, and the best completed game on this device. Press **I** to inspect the TV and **I** again to return to the lane. The game ends after 10 frames, including any bonus balls earned in the tenth. Press **R** at game over to play again.
  
-Other keys: **1 / 2 / 3** switch between the 8, 12 and 16 lb balls, **R** resets all the pins, **C** clears fallen pins, and **Esc** goes back to the title screen. Heavier balls hit harder, but both meters move faster with them, so they are harder to time.
+Other keys: **1 / 2 / 3** switch between the 8, 12 and 16 lb balls, and **Esc** goes back to the title screen. Heavier balls hit harder, and both meters move faster with them.
  
 ---
 

@@ -26,7 +26,7 @@ namespace StrikeZone
     /// How it connects to the rest of the game:
     ///   It only talks to BowlingLane (PlaceBall, State, CurrentBall, config).
     ///   It does not change any lane code.
-    ///   While this meter is running it turns off DebugThrower so Space doesn't throw the ball.
+    ///   While this meter is running it turns off DebugThrower's release input.
     ///   After the player locks, one of two things happens:
     ///     With the PowerMeter in the scene, uncheck "Enable Debug Thrower After Lock" and the power meter takes over.
     ///     Without it, DebugThrower turns back on and the next Space throws (handy for testing this meter alone).
@@ -40,6 +40,7 @@ namespace StrikeZone
     ///   With "Hide After Lock" on, the whole bar (and anything inside it) disappears once the player locks,
     ///   so only the power meter is on screen. It comes back when the next throw starts.
     /// </summary>
+    [DefaultExecutionOrder(-10)]
     public class PlacementMeter : MonoBehaviour
     {
         // ------------------------------------------------------------
@@ -50,7 +51,7 @@ namespace StrikeZone
         [Tooltip("The Bowling Lane object. This is how we move the ball.")]
         public BowlingLane lane;
 
-        [Tooltip("Turned off while placing so Space doesn't throw. Turned back on after you lock, so the next Space throws.")]
+        [Tooltip("Provides a fallback release input when the power meter is absent.")]
         public DebugThrower debugThrower;
 
         [Tooltip("The dark frame behind everything.")]
@@ -130,16 +131,16 @@ namespace StrikeZone
             if (enableDebugNextFrame)
             {
                 enableDebugNextFrame = false;
-                if (debugThrower != null) debugThrower.enabled = true;
+                if (debugThrower != null) debugThrower.SetReleaseInput(true);
             }
 
-            // The lane goes Ready > Rolling > Resolving > Ready for every throw.
-            // When it comes back to Ready, the pins have been reset, so start the meter again.
+            // Start the placement meter whenever the lane is ready for the next ball.
             if (lane.State == LaneState.Ready && lastState != LaneState.Ready) StartPlacing();
+            if (lane.State == LaneState.GameOver && group != null) group.alpha = 0f;
             lastState = lane.State;
 
             // Nothing to do if the player already locked or the ball is rolling.
-            if (Locked || lane.State != LaneState.Ready) return;
+            if (Locked || lane.State != LaneState.Ready || lane.IsInspectingScoreboard) return;
 
             // Move the timer forward. A ball with lower Control (heavier) makes the meter faster.
             float control = lane.CurrentBall != null ? lane.CurrentBall.control : 1f;
@@ -166,7 +167,7 @@ namespace StrikeZone
             Locked = false;
             timer = 0.5f; // 0.5 starts the marker (and ball) in the middle
             if (group != null) group.alpha = 1f; // show the bar again for the new throw
-            if (debugThrower != null) debugThrower.enabled = false;
+            if (debugThrower != null) debugThrower.SetReleaseInput(false);
         }
 
         /// <summary>Slides the marker across the red track. t = 0 is the left end, t = 1 is the right end.</summary>

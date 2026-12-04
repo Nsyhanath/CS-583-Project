@@ -9,7 +9,7 @@ namespace StrikeZone
     /// <summary>
     /// Keyboard test thrower until the real release meter exists (spec.md, section 9.1).
     /// Arrows: move board / change speed. Z/X: angle. Q/E: hook. A/D: steer while rolling. Space: throw.
-    /// 1/2/3: ball weight. R: rack. C: clear fallen. Disable this once the meter and scoring land.
+    /// 1/2/3: ball weight. R and C control the pinsetter in the lane sandbox.
     /// </summary>
     public class DebugThrower : MonoBehaviour
     {
@@ -31,7 +31,13 @@ namespace StrikeZone
         int lastKnocked = -1;
         string lastLine = "";
         GUIStyle style;
+        BowlingGame game;
+        bool releaseInput = true;
+        bool GameControlsPins => game != null && game.isActiveAndEnabled;
 
+        public void SetReleaseInput(bool active) => releaseInput = active;
+
+        void Awake() { if (lane != null) game = lane.GetComponent<BowlingGame>(); }
         void OnEnable() { if (lane != null) lane.ThrowResolved += OnResolved; }
         void OnDisable() { if (lane != null) lane.ThrowResolved -= OnResolved; }
 
@@ -39,14 +45,17 @@ namespace StrikeZone
         {
 #if ENABLE_INPUT_SYSTEM
             var k = Keyboard.current;
-            if (k == null || lane == null) return;
+            if (k == null || lane == null || lane.IsInspectingScoreboard) return;
 
             if (lane.State == LaneState.Ready)
             {
-                if (k.leftArrowKey.wasPressedThisFrame) lane.PlaceBall(lane.Board + 1);
-                if (k.rightArrowKey.wasPressedThisFrame) lane.PlaceBall(lane.Board - 1);
-                if (k.upArrowKey.wasPressedThisFrame) speed += 0.25f;
-                if (k.downArrowKey.wasPressedThisFrame) speed -= 0.25f;
+                if (releaseInput)
+                {
+                    if (k.leftArrowKey.wasPressedThisFrame) lane.PlaceBall(lane.Board + 1);
+                    if (k.rightArrowKey.wasPressedThisFrame) lane.PlaceBall(lane.Board - 1);
+                    if (k.upArrowKey.wasPressedThisFrame) speed += 0.25f;
+                    if (k.downArrowKey.wasPressedThisFrame) speed -= 0.25f;
+                }
                 if (k.zKey.wasPressedThisFrame) angleDeg = Mathf.Clamp(angleDeg - 0.2f, -6f, 6f);
                 if (k.xKey.wasPressedThisFrame) angleDeg = Mathf.Clamp(angleDeg + 0.2f, -6f, 6f);
                 if (k.qKey.wasPressedThisFrame) hook = Mathf.Clamp(hook - 0.1f, -1f, 1f);
@@ -55,13 +64,14 @@ namespace StrikeZone
                     if ((i == 0 && k.digit1Key.wasPressedThisFrame) || (i == 1 && k.digit2Key.wasPressedThisFrame) ||
                         (i == 2 && k.digit3Key.wasPressedThisFrame))
                         lane.CurrentBall = balls[i];
-                if (k.spaceKey.wasPressedThisFrame)
+                if (releaseInput && k.spaceKey.wasPressedThisFrame)
                     lane.Throw(new ThrowParams { speed = speed, angleDeg = angleDeg, hook = hook });
             }
 
             if (lane.State == LaneState.Rolling)
                 lane.Steer((k.dKey.isPressed ? 1f : 0f) - (k.aKey.isPressed ? 1f : 0f));
 
+            if (GameControlsPins) return;
             if (k.rKey.wasPressedThisFrame) { StopAllCoroutines(); ballInFrame = 1; lane.RackAll(); }
             if (k.cKey.wasPressedThisFrame) { StopAllCoroutines(); lane.ClearFallen(); }
 #endif
@@ -69,6 +79,7 @@ namespace StrikeZone
 
         void OnResolved(ThrowResult r)
         {
+            if (GameControlsPins) return;
             lastKnocked = r.knockedThisThrow;
             lastLine = r.gutter ? "Gutter" :
                 r.standingAfter == 0 ? (ballInFrame == 1 ? "Strike" : "Spare") :
@@ -97,7 +108,7 @@ namespace StrikeZone
 
         void OnGUI()
         {
-            if (lane == null) return;
+            if (lane == null || GameControlsPins) return;
             style ??= new GUIStyle(GUI.skin.box) { alignment = TextAnchor.UpperLeft, richText = true };
             style.fontSize = Mathf.Max(12, Screen.height / 50);
             style.padding = new RectOffset(12, 12, 10, 10);

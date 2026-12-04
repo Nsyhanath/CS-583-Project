@@ -25,9 +25,7 @@ namespace StrikeZone
     ///
     /// How it connects to the rest of the game:
     ///   Uses BowlingLane (Throw, State, CurrentBall) and reads PlacementMeter.Locked.
-    ///   Keeps DebugThrower turned off while charging so its Space key doesn't throw.
-    ///   Turns DebugThrower back on right after the throw, so A/D steering and the
-    ///   auto pinsetter (reset pins after each throw) still work.
+    ///   DebugThrower continues to provide ball selection and A/D steering.
     ///   On the PlacementMeter, uncheck "Enable Debug Thrower After Lock" or both scripts will try to throw.
     ///
     /// Scene setup:
@@ -35,7 +33,6 @@ namespace StrikeZone
     ///   Power Fill must have its Pivot Y set to 0 so it grows up from the bottom.
     ///   For the gradient look, Power Fill uses a RawImage plus MeterGradient (Vertical on, Mirrored off).
     ///   If Power Fill is a plain Image instead, it gets a single color from Fill Colors.
-    ///   FollowBallUI on the Power Bar keeps it floating next to the ball.
     ///   With "Only Show While Charging" on, the whole bar (and anything inside it, like a label)
     ///   is hidden until the placement locks, and hides again as soon as the ball is thrown.
     /// </summary>
@@ -52,7 +49,7 @@ namespace StrikeZone
         [Tooltip("The placement meter. The power meter starts once this one is locked.")]
         public PlacementMeter placementMeter;
 
-        [Tooltip("Kept off while charging. Turned back on after the throw for steering and resetting pins.")]
+        [Tooltip("Provides the launch angle and hook.")]
         public DebugThrower debugThrower;
 
         [Tooltip("The colored image inside the bar that grows and shrinks. Set its Pivot Y to 0.")]
@@ -85,9 +82,6 @@ namespace StrikeZone
         // Keeps counting up while charging. PingPong turns it into the 0 to 1 up and down value.
         float timer;
 
-        // True after we've thrown, until the placement meter starts a new throw.
-        bool thrown;
-
         // Cached so we don't call GetComponent every frame. Power Fill has one or the other.
         Image fillImage;
         RawImage fillRaw;
@@ -115,16 +109,13 @@ namespace StrikeZone
 
         void Update()
         {
-            // The placement meter unlocks when a new throw starts. Reset so we're ready again.
-            if (!placementMeter.Locked)
+            if (!placementMeter.Locked || lane.State != LaneState.Ready)
             {
-                thrown = false;
                 if (Charging) StopCharging();
                 return;
             }
 
-            // Already threw this turn, or the ball isn't waiting on the approach.
-            if (thrown || lane.State != LaneState.Ready) return;
+            if (lane.IsInspectingScoreboard) return;
 
             // Placement just locked: start filling. We return here so the same Space press
             // that locked the placement doesn't also count as the power press.
@@ -156,7 +147,7 @@ namespace StrikeZone
             timer = 0f; // start empty
             SetFill(0f);
             SetVisible(true);
-            if (debugThrower != null) debugThrower.enabled = false;
+            if (debugThrower != null) debugThrower.SetReleaseInput(false);
         }
 
         void StopCharging()
@@ -170,7 +161,6 @@ namespace StrikeZone
         void ThrowBall()
         {
             Charging = false;
-            thrown = true;
             Power = Mathf.PingPong(timer, 1f);
             SetVisible(false);
 
@@ -180,10 +170,6 @@ namespace StrikeZone
             float speed = Mathf.Lerp(range.x, range.y, Power);
 
             lane.Throw(new ThrowParams { speed = speed, angleDeg = GetAngle(), hook = GetHook() });
-
-            // The ball is rolling now, so DebugThrower's Space can't throw again.
-            // Turning it back on gives us A/D steering and the auto pinsetter.
-            if (debugThrower != null) debugThrower.enabled = true;
 
             Debug.Log($"Thrown: power {Power:P0}, speed {speed:0.00} m/s");
         }

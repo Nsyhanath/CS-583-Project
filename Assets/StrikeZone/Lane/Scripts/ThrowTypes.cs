@@ -10,6 +10,8 @@ namespace StrikeZone
         Rolling,
         /// <summary>Throw is finished and reported. Waiting for RackAll() or ClearFallen().</summary>
         Resolving,
+        /// <summary>The final ball has been scored. Waiting for a new game.</summary>
+        GameOver,
     }
 
     /// <summary>What the release meter hands to BowlingLane.Throw().</summary>
