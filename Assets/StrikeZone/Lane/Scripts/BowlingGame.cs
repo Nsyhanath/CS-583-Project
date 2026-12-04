@@ -13,11 +13,11 @@ namespace StrikeZone
         const string HighScoreKey = "StrikeZone.BowlingHighScore";
 
         public Canvas hud;
-        public Vector3 scoreboardPosition = new(1.14f, 1.34f, 2.75f);
-        public Material scoreboardCabinet;
+        [Tooltip("The TVs over this lane.")]
+        public ScoreTv scoreTv;
         [Min(0f)] public float pinsetterDelay = 1.5f;
 
-        internal Transform ScoreScreen => scorebug?.Screen;
+        internal Transform ScoreScreen => scoreTv != null ? scoreTv.Screen : null;
 
         /// <summary>
         /// Fired once per roll, after it is scored. Says whether it was a strike, spare, gutter or open roll,
@@ -33,7 +33,7 @@ namespace StrikeZone
 
         BowlingLane lane;
         BowlingScore score;
-        BowlingScorebug scorebug;
+        bool[] standing;
         TextMeshProUGUI inspectHint;
         int highScore;
         int strikeStreak;
@@ -59,7 +59,6 @@ namespace StrikeZone
         {
             score = new BowlingScore();
             highScore = PlayerPrefs.GetInt(HighScoreKey, 0);
-            scorebug = new BowlingScorebug(transform, scoreboardPosition, scoreboardCabinet);
             if (hud != null) inspectHint = CreateInspectHint(hud.transform);
             RefreshScorebug();
         }
@@ -100,6 +99,7 @@ namespace StrikeZone
             else if (pins == 0 && result.gutter) kind = RollKind.Gutter;
             strikeStreak = kind == RollKind.Strike ? strikeStreak + 1 : 0;
 
+            standing = result.standingMask;
             bool newHighScore = false;
             bool rackAll = score.RecordRoll(pins);
             if (score.IsComplete)
@@ -148,7 +148,12 @@ namespace StrikeZone
 
         void RefreshScorebug()
         {
-            scorebug?.Refresh(score, highScore, lane.IsInspectingScoreboard);
+            if (scoreTv != null)
+            {
+                string hint = lane.IsInspectingScoreboard ? "I  RETURN TO LANE" : "";
+                if (score.IsComplete) hint = "R  PLAY AGAIN     " + hint;
+                scoreTv.Refresh(score, standing, highScore, hint);
+            }
             if (inspectHint != null)
             {
                 inspectHint.text = score.IsComplete

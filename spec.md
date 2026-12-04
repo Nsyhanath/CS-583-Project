@@ -356,8 +356,8 @@ Assets/StrikeZone/Lane/
   Balls/Ball_08lb.asset, Ball_12lb.asset, Ball_16lb.asset
   Physics/LaneSurface, Ball, Pin, Kickback, Cushion  (.physicsMaterial)
   Materials/  (placeholder colors, plus the lane texture slot)
-  Textures/LanePlaceholder.png
-  Meshes/PinPlaceholder.asset, PinCollider.asset
+  Textures/Lane.png, Planks.png, MaskingMural.png, AlleyReflection.exr
+  Meshes/AlleyGeometry.asset, PinCollider.asset
   Prefabs/Ball.prefab, Pin.prefab
   Scripts/
     BowlingLane.cs      facade + state machine
@@ -382,8 +382,8 @@ Changed: `TitleScreen.unity` (PLAY button field only), `StrikeZoneSetup.cs` (PLA
 
 | What | Where | How to change it |
 |---|---|---|
-| Lane boards, arrows, dots | `Textures/LanePlaceholder.png`, used by `Materials/LaneSurface.mat` | Paint a new image and drop it in `Textures/`, then drag it onto **Base Map** of `LaneSurface.mat`. Or overwrite the PNG with the same name. Layout: **bottom of the image = foul line, top = pit edge, right edge = board 1.** Keep it tall and narrow, at about 1 : 18 (for example 512 × 8192 or 312 × 4096). Set Wrap Mode to Clamp. |
-| Neighbor lanes | `Materials/LaneSurfaceDim.mat` | Same texture, darker tint. Change the tint with **Base Color**. |
+| Lane boards, arrows, dots | `Textures/Lane.png`, used by `Materials/LaneSurface.mat` | Paint a new image and drop it in `Textures/`, then drag it onto **Base Map** of `LaneSurface.mat`. Or overwrite the PNG with the same name. Layout: **bottom of the image = foul line, top = pit edge, right edge = board 1.** Keep it tall and narrow, at about 1 : 18 (for example 512 × 8192 or 312 × 4096). Set Wrap Mode to Clamp. |
+| Panels above the pins | `Textures/MaskingMural.png`, used by `Materials/MaskingUnit.mat` | Overwrite the PNG with the same name (4096 × 880, five lanes side by side), then run **Strike Zone > Build Bowling Alley Scene** so the lanes reflect the new picture. |
 | Gutters (the trenches) | `Materials/Gutter.mat` | Base Color, Metallic, Smoothness, or a Base Map (brushed metal or plastic) |
 | Rails between lanes (ball-return caps) | `Materials/Divider.mat` | Same as above |
 | Side kickback walls by the pins | `Materials/Kickback.mat` | Same as above |

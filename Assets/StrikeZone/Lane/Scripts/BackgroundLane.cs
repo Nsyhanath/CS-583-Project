@@ -1,12 +1,11 @@
 using System.Collections;
-using TMPro;
 using UnityEngine;
 
 namespace StrikeZone
 {
     /// <summary>
     /// A neighbouring lane with somebody else's game going on: a ball rolls down, pins fall, the pinsetter
-    /// clears and re-racks, and a sign over the pins keeps a real ten-pin score.
+    /// clears and re-racks, and the TVs over the lane keep a real ten-pin score.
     ///
     /// It is all animation. There are no rigidbodies or colliders, so nothing here can touch the player's lane,
     /// knock the player's pins, or change the player's score. Each lane gets its own bowler: how well they aim,
@@ -22,14 +21,14 @@ namespace StrikeZone
         public LaneConfig config;
         [Tooltip("Center of this lane, in meters from the player's lane.")]
         public float laneX;
-        public int laneNumber = 1;
         public Transform ball;
         public Renderer ballRenderer;
         [Tooltip("The bowler picks one of these ball colors for each game.")]
         public Material[] ballMaterials;
         [Tooltip("Pin 1 to pin 10, in order.")]
         public Transform[] pins;
-        public TextMeshPro scoreSign;
+        [Tooltip("The TVs over this lane.")]
+        public ScoreTv scoreTv;
 
         [Header("Bowler")]
         [Tooltip("0 = sprays the ball everywhere, 1 = hits the pocket almost every time. -1 = pick at random.")]
@@ -62,7 +61,7 @@ namespace StrikeZone
             ball.gameObject.SetActive(false);
             RackAll(false);
             score = new BowlingScore();
-            RefreshSign();
+            RefreshTv();
             // Lanes start out of step with each other, and partway through a game.
             for (int i = Random.Range(0, 9); i > 0 && !score.IsComplete; i--)
                 score.RecordRoll(Random.Range(0, score.PinsStanding + 1));
@@ -74,7 +73,7 @@ namespace StrikeZone
                 standing[pick] = false;
             }
             ClearFallen();
-            RefreshSign();
+            RefreshTv();
             yield return new WaitForSeconds(Random.Range(0.5f, 6f));
 
             while (true)
@@ -90,7 +89,7 @@ namespace StrikeZone
                     yield return Roll(count => knocked = count);
 
                     bool rackAll = score.RecordRoll(knocked);
-                    RefreshSign();
+                    RefreshTv();
 
                     // Pinsetter: sweep away what fell, then set a fresh rack if the frame is over.
                     yield return new WaitForSeconds(1.6f);
@@ -106,7 +105,7 @@ namespace StrikeZone
                 yield return new WaitForSeconds(Random.Range(5f, 9f));
                 score = new BowlingScore();
                 yield return RackWithDrop();
-                RefreshSign();
+                RefreshTv();
             }
         }
 
@@ -256,13 +255,9 @@ namespace StrikeZone
             RackAll(false);
         }
 
-        // ---------- Score sign ----------
-
-        void RefreshSign()
+        void RefreshTv()
         {
-            if (scoreSign == null) return;
-            string status = score.IsComplete ? "FINAL" : "FRAME " + score.Frame;
-            scoreSign.text = "<size=30%>LANE " + laneNumber + "  ·  " + status + "</size>\n" + score.Total;
+            if (scoreTv != null) scoreTv.Refresh(score, standing);
         }
     }
 }

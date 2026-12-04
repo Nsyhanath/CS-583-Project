@@ -48,7 +48,7 @@ namespace StrikeZone
 
         [Header("Audience POV")]
         [Tooltip("Where the spectator sits. Behind the approach, up and off to the left.")]
-        public Vector3 audienceSeat = new Vector3(-2.4f, 1.8f, -3.6f);
+        public Vector3 audienceSeat = new Vector3(-2.4f, 1.2f, -3.6f);
         [Tooltip("Field of view while the ball is on the approach.")]
         public float audienceWideFov = 46f;
         [Tooltip("Field of view once the ball reaches the pins. Smaller = more zoom.")]
@@ -65,8 +65,10 @@ namespace StrikeZone
         [Tooltip("Seconds of slow orbit around the pin deck after a strike. 0 turns it off.")]
         public float strikeOrbitSeconds = 3f;
         public float orbitRadius = 2.3f;
-        public float orbitHeight = 1.5f;
-        public float orbitDegreesPerSecond = 35f;
+        [Tooltip("Low enough to see the pins under the masking unit.")]
+        public float orbitHeight = 0.8f;
+        [Tooltip("How far around the pins the camera swings, side to side. Wider than this runs into the kickbacks.")]
+        public float orbitSweep = 64f;
 
         [Header("Smoothing")]
         public float sharpness = 3.5f;
@@ -171,7 +173,7 @@ namespace StrikeZone
             var screen = game != null ? game.ScoreScreen : null;
             if (lane.IsInspectingScoreboard && screen != null)
             {
-                var size = BowlingScorebug.CabinetSize;
+                var size = ScoreTv.WideSize;
                 float halfHeight = Mathf.Tan(baseFov * 0.5f * Mathf.Deg2Rad);
                 float distance = 0.61f * Mathf.Max(size.y, size.x / cam.aspect) / halfHeight;
                 look = screen.position;
@@ -208,7 +210,7 @@ namespace StrikeZone
             // Override 2: slow orbit around the pin deck after a strike.
             if (!ready && Time.time < orbitUntil)
             {
-                float angle = (Time.time - orbitStart) * orbitDegreesPerSecond * Mathf.Deg2Rad;
+                float angle = Mathf.Lerp(-0.5f, 0.5f, (Time.time - orbitStart) / strikeOrbitSeconds) * orbitSweep * Mathf.Deg2Rad;
                 pos = pins + new Vector3(Mathf.Sin(angle) * orbitRadius, orbitHeight, -Mathf.Cos(angle) * orbitRadius);
                 look = pins;
                 return;
