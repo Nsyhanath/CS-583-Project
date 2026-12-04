@@ -42,7 +42,9 @@ namespace StrikeZone
         public void ResetToHome() => PlaceUpright(Home);
 
         /// <summary>Stand the pin up where it is (what a real pinsetter does with standing pins).</summary>
-        public void Straighten() => PlaceUpright(new Vector3(transform.position.x, 0f, transform.position.z));
+        public void Straighten() => Straighten(transform.position);
+
+        internal void Straighten(Vector3 position) => PlaceUpright(new Vector3(position.x, 0f, position.z));
 
         void PlaceUpright(Vector3 position)
         {

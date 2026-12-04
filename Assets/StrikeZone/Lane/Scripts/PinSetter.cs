@@ -45,10 +45,25 @@ namespace StrikeZone
 
         public void ClearFallen()
         {
-            foreach (var p in Pins)
+            ClearFallen(CaptureLeave(StandingMask()));
+        }
+
+        internal Vector3?[] CaptureLeave(bool[] standingMask)
+        {
+            var leave = new Vector3?[Pins.Length];
+            for (int i = 0; i < Pins.Length; i++)
             {
-                if (p.IsDown(config)) p.gameObject.SetActive(false);
-                else p.Straighten();
+                if (standingMask[i]) leave[i] = Pins[i].transform.position;
+            }
+            return leave;
+        }
+
+        internal void ClearFallen(Vector3?[] leave)
+        {
+            for (int i = 0; i < Pins.Length; i++)
+            {
+                if (leave[i] is Vector3 position) Pins[i].Straighten(position);
+                else Pins[i].gameObject.SetActive(false);
             }
         }
     }

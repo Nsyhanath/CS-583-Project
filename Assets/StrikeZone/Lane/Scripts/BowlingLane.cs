@@ -16,6 +16,7 @@ namespace StrikeZone
         public BallSpec startingBall;
 
         public LaneState State { get; private set; } = LaneState.Ready;
+        public bool IsInspectingScoreboard { get; internal set; }
         public int Board { get; private set; }
         public int StandingCount => pinSetter.StandingCount;
         public bool[] StandingMask => pinSetter.StandingMask();
@@ -49,6 +50,7 @@ namespace StrikeZone
         {
             Board = config.startBoard;
             State = LaneState.Ready;
+            IsInspectingScoreboard = false;
             FirstContactTime = -1f;
             // Bowling needs small physics steps. Enforced here so it works even if project settings drift.
             if (Time.fixedDeltaTime > physicsStep) Time.fixedDeltaTime = physicsStep;
@@ -78,7 +80,7 @@ namespace StrikeZone
         /// <summary>Move the ball along the foul line. Board 1 = far right, 39 = far left.</summary>
         public void PlaceBall(int board)
         {
-            if (State != LaneState.Ready) return;
+            if (State != LaneState.Ready || IsInspectingScoreboard) return;
             Board = Mathf.Clamp(board, 1, config.boardCount);
             ResetBall();
         }
@@ -86,7 +88,7 @@ namespace StrikeZone
         /// <summary>Roll the ball. Ignored unless State is Ready.</summary>
         public bool Throw(ThrowParams p)
         {
-            if (State != LaneState.Ready) return false;
+            if (State != LaneState.Ready || IsInspectingScoreboard) return false;
 
             standingBefore = pinSetter.StandingCount;
             gutter = false;
@@ -115,16 +117,36 @@ namespace StrikeZone
 
         public void RackAll()
         {
+            if (State == LaneState.GameOver) return;
             pinSetter.RackAll();
             ResetBall();
             State = LaneState.Ready;
         }
 
-        public void ClearFallen()
+        public void ClearFallen() => ClearFallen(null);
+
+        internal void ClearFallen(Vector3?[] leave)
         {
-            pinSetter.ClearFallen();
+            if (State == LaneState.GameOver) return;
+            if (leave == null) pinSetter.ClearFallen();
+            else pinSetter.ClearFallen(leave);
             ResetBall();
             State = LaneState.Ready;
+        }
+
+        internal void FinishGame()
+        {
+            ball.Hold(ball.Body.position);
+            State = LaneState.GameOver;
+        }
+
+        internal void RestartGame()
+        {
+            Board = config.startBoard;
+            FirstContactTime = -1f;
+            LastResult = default;
+            State = LaneState.Ready;
+            RackAll();
         }
 
         void ResetBall()

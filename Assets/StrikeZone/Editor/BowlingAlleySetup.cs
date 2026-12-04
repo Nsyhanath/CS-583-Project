@@ -90,7 +90,9 @@ namespace StrikeZone.EditorTools
             cam.AddComponent<LaneCamera>().lane = lane;
 
             new GameObject("Scene Flow").AddComponent<ReturnToTitle>();
-            BuildHud();
+            var game = lane.gameObject.AddComponent<BowlingGame>();
+            game.hud = BuildHud();
+            game.scoreboardCabinet = a.divider;
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             UpdateBuildScenes();
@@ -227,8 +229,8 @@ namespace StrikeZone.EditorTools
             cam.nearClipPlane = 0.03f;
             cam.farClipPlane = 80f;
             go.AddComponent<AudioListener>();
-            go.transform.position = new Vector3(0.37f, 0.62f, -2.0f);
-            go.transform.LookAt(new Vector3(0.05f, 0.15f, HeadPinZ));
+            go.transform.position = new Vector3(0f, 0.62f, -2.0f);
+            go.transform.LookAt(new Vector3(0f, 0.15f, HeadPinZ));
             return go;
         }
 
@@ -282,11 +284,8 @@ namespace StrikeZone.EditorTools
             return l;
         }
 
-        static void BuildHud()
+        static Canvas BuildHud()
         {
-            var font = TMP_Settings.defaultFontAsset;
-            if (font == null) return;
-
             var canvasGo = new GameObject("HUD", typeof(RectTransform));
             var canvas = canvasGo.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -295,10 +294,16 @@ namespace StrikeZone.EditorTools
             scaler.referenceResolution = new Vector2(1920, 1080);
             scaler.matchWidthOrHeight = 0.5f;
 
-            HudText(canvasGo.transform, "Title", "STRIKE ZONE  ·  BOWLING ALLEY (WORK IN PROGRESS)",
-                new Vector2(0f, 1f), new Vector2(40f, -40f), TextAlignmentOptions.TopLeft, font);
-            HudText(canvasGo.transform, "Back Hint", "ESC  BACK TO TITLE",
-                new Vector2(0f, 0f), new Vector2(40f, 40f), TextAlignmentOptions.BottomLeft, font);
+            var font = TMP_Settings.defaultFontAsset;
+            if (font != null)
+            {
+                HudText(canvasGo.transform, "Title", "STRIKE ZONE  ·  BOWLING ALLEY (WORK IN PROGRESS)",
+                    new Vector2(0f, 1f), new Vector2(40f, -40f), TextAlignmentOptions.TopLeft, font);
+                HudText(canvasGo.transform, "Back Hint", "ESC  BACK TO TITLE",
+                    new Vector2(0f, 0f), new Vector2(40f, 40f), TextAlignmentOptions.BottomLeft, font);
+            }
+
+            return canvas;
         }
 
         static void HudText(Transform parent, string name, string text, Vector2 anchor, Vector2 pos, TextAlignmentOptions align, TMP_FontAsset font)
