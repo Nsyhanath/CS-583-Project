@@ -73,7 +73,9 @@ namespace StrikeZone
                 lyingDown = true;
                 bool onLane = transform.position.y > -0.03f && !pin.InPit;
                 float turning = pin.Body != null ? pin.Body.angularVelocity.magnitude : 0f;
-                if (onLane && turning > 1f) Play(Sfx.PinDeck, Mathf.InverseLerp(1f, 14f, turning));
+                // A recorded topple is a whole rattle-to-rest; without one, a single knock on the boards.
+                if (onLane && turning > 1f)
+                    Play(AudioManager.HasClips(Sfx.PinTopple) ? Sfx.PinTopple : Sfx.PinDeck, Mathf.InverseLerp(1f, 14f, turning));
             }
             else if (lyingDown && tilt < 20f)
             {

@@ -73,6 +73,14 @@ namespace StrikeZone
             else if (outcome.kind == RollKind.Spare) Stinger(Sfx.Spare, 0.9f);
             else if (outcome.kind == RollKind.Gutter) Stinger(Sfx.GutterBall, 1f);
 
+            // The crowd joins the celebration: a cheer for a strike, a bigger one for a streak, applause for a spare.
+            if (outcome.kind == RollKind.Strike)
+            {
+                AudioManager.Play(Sfx.Cheer);
+                if (outcome.strikeStreak >= 3 || outcome.perfectGame) AudioManager.Play(Sfx.CheerBig);
+            }
+            else if (outcome.kind == RollKind.Spare) AudioManager.Play(Sfx.Applause);
+
             if (outcome.gameOver) StartCoroutine(EndOfGame(outcome));
         }
 
@@ -87,6 +95,7 @@ namespace StrikeZone
             // Let the strike or spare stinger finish first.
             yield return new WaitForSeconds(outcome.kind == RollKind.Open ? 0.6f : 1.8f);
             Stinger(outcome.newHighScore ? Sfx.HighScore : Sfx.GameOver, 2.2f);
+            if (outcome.newHighScore) AudioManager.Play(Sfx.CheerBig);
         }
 
         void Update()

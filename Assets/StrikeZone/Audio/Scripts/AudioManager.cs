@@ -27,6 +27,7 @@ namespace StrikeZone
         const int Voices = 24; // a strike can set off twenty-odd pin sounds in half a second
         const float CrossfadeSeconds = 1.2f;
         const float AmbienceFadeSeconds = 1.5f;
+        const float LongSoundSeconds = 2f;
 
         public static AudioManager Instance { get; private set; }
 
@@ -61,6 +62,13 @@ namespace StrikeZone
         public static void Play(Sfx sound, float scale = 1f, float pan = 0f, float pitch = 1f)
         {
             if (Instance != null) Instance.PlaySfx(sound, scale, pan, pitch);
+        }
+
+        /// <summary>True when the sound library has a recording for this sound, not just the built-in one.</summary>
+        public static bool HasClips(Sfx sound)
+        {
+            var slot = Instance != null ? Instance.Library.Slot(sound) : null;
+            return slot != null && slot.clips != null && slot.clips.Length > 0 && slot.clips[0] != null;
         }
 
         public static float MusicVolume
@@ -193,8 +201,15 @@ namespace StrikeZone
             if (slot.clips != null && slot.clips.Length > 0) clip = slot.clips[Random.Range(0, slot.clips.Length)];
             if (clip == null) clip = PlaceholderSounds.Get(sound);
 
+            // Take the next voice in turn, but step over one that is in the middle of a long sound
+            // (a crowd cheer), so a burst of pin hits doesn't cut it off.
             var voice = voices[nextVoice];
-            nextVoice = (nextVoice + 1) % voices.Length;
+            for (int i = 0; i < voices.Length; i++)
+            {
+                voice = voices[nextVoice];
+                nextVoice = (nextVoice + 1) % voices.Length;
+                if (!(voice.isPlaying && voice.clip != null && voice.clip.length > LongSoundSeconds)) break;
+            }
             voice.Stop();
             voice.clip = clip;
             voice.pitch = pitch * (1f + Random.Range(-slot.pitchVariation, slot.pitchVariation));

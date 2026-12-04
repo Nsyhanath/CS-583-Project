@@ -22,6 +22,10 @@ namespace StrikeZone
         PinDeck,
         PinWall,
         PinCrash,
+        PinTopple,
+        Cheer,
+        CheerBig,
+        Applause,
     }
 
     /// <summary>One sound effect. Several clips = a random one each time, so repeats don't sound identical.</summary>
@@ -89,6 +93,8 @@ namespace StrikeZone
         public SfxSlot pinClatter = new SfxSlot { volume = 0.8f, pitchVariation = 0.08f };
         [Tooltip("A pin landing on the lane: a lower wooden knock.")]
         public SfxSlot pinDeck = new SfxSlot { volume = 0.7f, pitchVariation = 0.08f };
+        [Tooltip("A pin tipping over and rattling to rest. Once per pin. Empty = uses Pin Deck.")]
+        public SfxSlot pinTopple = new SfxSlot { volume = 0.55f, pitchVariation = 0.1f };
         [Tooltip("A pin hitting a kickback or the back cushion: a padded thud.")]
         public SfxSlot pinWall = new SfxSlot { volume = 0.7f, pitchVariation = 0.08f };
         [Tooltip("A whole strike heard from a distance. Used by the lanes either side of the player's.")]
@@ -106,6 +112,14 @@ namespace StrikeZone
         public SfxSlot gutterBall = new SfxSlot { volume = 0.8f, pitchVariation = 0f };
         public SfxSlot gameOver = new SfxSlot { pitchVariation = 0f };
         public SfxSlot highScore = new SfxSlot { pitchVariation = 0f };
+
+        [Header("Crowd (empty = silent)")]
+        [Tooltip("Crowd reaction to a strike.")]
+        public SfxSlot cheer = new SfxSlot { volume = 0.7f, pitchVariation = 0.03f };
+        [Tooltip("Added on top for a turkey or better, a perfect game, or a new high score.")]
+        public SfxSlot cheerBig = new SfxSlot { volume = 0.8f, pitchVariation = 0.03f };
+        [Tooltip("Crowd reaction to a spare.")]
+        public SfxSlot applause = new SfxSlot { volume = 0.6f, pitchVariation = 0.03f };
 
         public SfxSlot Slot(Sfx sound)
         {
@@ -127,6 +141,10 @@ namespace StrikeZone
                 case Sfx.PinDeck: return pinDeck;
                 case Sfx.PinWall: return pinWall;
                 case Sfx.PinCrash: return pinCrash;
+                case Sfx.PinTopple: return pinTopple;
+                case Sfx.Cheer: return cheer;
+                case Sfx.CheerBig: return cheerBig;
+                case Sfx.Applause: return applause;
                 default: return null;
             }
         }
