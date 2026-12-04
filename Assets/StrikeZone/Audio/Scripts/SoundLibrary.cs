@@ -46,6 +46,15 @@ namespace StrikeZone
         [Range(0f, 1f)] public float volume = 0.6f;
     }
 
+    /// <summary>Background room noise. It loops with a short crossfade, so the clip needn't loop cleanly.</summary>
+    [Serializable]
+    public class AmbienceTrack
+    {
+        [Tooltip("Leave empty for silence.")]
+        public AudioClip clip;
+        [Range(0f, 1f)] public float volume = 0.5f;
+    }
+
     /// <summary>
     /// All the game's audio in one asset: Assets/StrikeZone/Resources/StrikeZoneSounds.asset.
     /// Drag clips into the slots in the Inspector. Nothing else needs to change.
@@ -59,6 +68,12 @@ namespace StrikeZone
         [Header("Music")]
         public MusicTrack titleMusic = new MusicTrack();
         public MusicTrack alleyMusic = new MusicTrack();
+
+        [Header("Ambience")]
+        [Tooltip("Room noise behind the main menu.")]
+        public AmbienceTrack titleAmbience = new AmbienceTrack();
+        [Tooltip("Room noise behind the game. Plays under the music.")]
+        public AmbienceTrack alleyAmbience = new AmbienceTrack { volume = 0.35f };
 
         [Header("Ball")]
         public SfxSlot ballRelease = new SfxSlot();

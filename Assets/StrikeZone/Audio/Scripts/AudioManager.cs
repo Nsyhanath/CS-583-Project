@@ -26,6 +26,7 @@ namespace StrikeZone
         const string AlleyScene = "BowlingAlley";
         const int Voices = 24; // a strike can set off twenty-odd pin sounds in half a second
         const float CrossfadeSeconds = 1.2f;
+        const float AmbienceFadeSeconds = 1.5f;
 
         public static AudioManager Instance { get; private set; }
 
@@ -37,6 +38,12 @@ namespace StrikeZone
         AudioSource currentMusic;
         MusicTrack currentTrack;
         Coroutine fade;
+        // Two ambience sources: one plays while the other fades out, both on a scene change and each time
+        // the clip comes round to its start again.
+        readonly AudioSource[] ambience = new AudioSource[2];
+        readonly float[] ambienceGain = new float[2];
+        readonly float[] ambienceLevel = new float[2];
+        int ambienceIndex;
         AudioListener ownListener;
         float musicVolume = 0.7f;
         float sfxVolume = 1f;
@@ -120,6 +127,8 @@ namespace StrikeZone
             musicA = NewSource("Music A", true);
             musicB = NewSource("Music B", true);
             currentMusic = musicA;
+            ambience[0] = NewSource("Ambience A", false);
+            ambience[1] = NewSource("Ambience B", false);
 
             SceneManager.sceneLoaded += OnSceneLoaded;
         }
@@ -163,6 +172,10 @@ namespace StrikeZone
 
             if (scene.name == TitleScene) PlayMusic(Library.titleMusic);
             else if (scene.name == AlleyScene) PlayMusic(Library.alleyMusic);
+
+            if (scene.name == TitleScene) PlayAmbience(Library.titleAmbience);
+            else if (scene.name == AlleyScene) PlayAmbience(Library.alleyAmbience);
+            else PlayAmbience(null);
 
             // The scene builder adds LaneAudio. This covers a scene that was saved before it did.
             var lane = FindAnyObjectByType<BowlingLane>();
@@ -229,8 +242,51 @@ namespace StrikeZone
 
         float TargetMusicVolume() => (currentTrack != null ? currentTrack.volume : 0f) * musicVolume * duck;
 
+        // ---------- Ambience ----------
+
+        /// <summary>Crossfades to a room-noise track. Null or an empty track fades to silence.</summary>
+        public void PlayAmbience(AmbienceTrack track)
+        {
+            var clip = track != null ? track.clip : null;
+            var current = ambience[ambienceIndex];
+            if (current.clip == clip && (clip == null || current.isPlaying)) return;
+            StartAmbience(clip, track != null ? track.volume : 0f);
+        }
+
+        void StartAmbience(AudioClip clip, float level)
+        {
+            ambienceIndex = 1 - ambienceIndex;
+            var source = ambience[ambienceIndex];
+            source.Stop();
+            source.clip = clip;
+            source.time = 0f;
+            ambienceGain[ambienceIndex] = 0f;
+            ambienceLevel[ambienceIndex] = level;
+            source.volume = 0f;
+            if (clip != null) source.Play();
+        }
+
+        void UpdateAmbience()
+        {
+            // Near the end of the clip, start it again on the other source and fade across the join.
+            var current = ambience[ambienceIndex];
+            if (current.clip != null && current.isPlaying && current.clip.length > AmbienceFadeSeconds * 3f
+                && current.time >= current.clip.length - AmbienceFadeSeconds)
+                StartAmbience(current.clip, ambienceLevel[ambienceIndex]);
+
+            for (int i = 0; i < ambience.Length; i++)
+            {
+                float target = i == ambienceIndex && ambience[i].clip != null ? 1f : 0f;
+                ambienceGain[i] = Mathf.MoveTowards(ambienceGain[i], target, Time.unscaledDeltaTime / AmbienceFadeSeconds);
+                ambience[i].volume = ambienceGain[i] * ambienceLevel[i] * sfxVolume;
+                if (i != ambienceIndex && ambienceGain[i] <= 0f && ambience[i].isPlaying) ambience[i].Stop();
+            }
+        }
+
         void Update()
         {
+            UpdateAmbience();
+
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.mKey.wasPressedThisFrame) Muted = !muted;
 

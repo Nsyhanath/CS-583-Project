@@ -12,3 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e2888591d5a3461e9f308cbc98c0b885, type: 3}
   m_Name: StrikeZoneSounds
   m_EditorClassIdentifier: Assembly-CSharp::StrikeZone.SoundLibrary
+  titleAmbience:
+    clip: {fileID: 8300000, guid: b81f4959374146369dc0d54d51a8f1fa, type: 3}
+    volume: 0.5
+  alleyAmbience:
+    clip: {fileID: 8300000, guid: cf0683aff2484b2b8e115c58db893bc0, type: 3}
+    volume: 0.35
+  pinCrash:
+    clips:
+    - {fileID: 8300000, guid: 5300657876674c568171e18ad43b9b8c, type: 3}
+    - {fileID: 8300000, guid: 09bbb651e1734dbeaf30233bdaf1173e, type: 3}
+    volume: 1
+    pitchVariation: 0.06
