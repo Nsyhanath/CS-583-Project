@@ -30,7 +30,7 @@ MonoBehaviour:
     - {fileID: 8300000, guid: c9dd496075a94554bbad98e62c621f3a, type: 3}
     - {fileID: 8300000, guid: 4f2aec2808454248938ab446b9ce30a1, type: 3}
     volume: 1
-    pitchVariation: 0.07
+    pitchVariation: 0
   pinClatter:
     clips:
     - {fileID: 8300000, guid: a24b6af3e99547e8b544f7afec707a3c, type: 3}
@@ -44,7 +44,7 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 49eacd879350401bb50c7a205ae4f2b1, type: 3}
     - {fileID: 8300000, guid: 417e084fe1e74b1789f49d4a4d479481, type: 3}
     volume: 0.8
-    pitchVariation: 0.08
+    pitchVariation: 0
   pinDeck:
     clips:
     - {fileID: 8300000, guid: aa6ee63aa6424b879f9a0d44357c1e1d, type: 3}
@@ -55,7 +55,7 @@ MonoBehaviour:
     - {fileID: 8300000, guid: f2400f5aecc04046b3bed4aaa218cf94, type: 3}
     - {fileID: 8300000, guid: 658d085816e44623a5a5d3455879c638, type: 3}
     volume: 0.7
-    pitchVariation: 0.08
+    pitchVariation: 0
   pinTopple:
     clips:
     - {fileID: 8300000, guid: 97ce2ffd929e471497f2533976155fdd, type: 3}
@@ -65,7 +65,7 @@ MonoBehaviour:
     - {fileID: 8300000, guid: e4bb6d88b1b04a7c913e0492fc5f74a2, type: 3}
     - {fileID: 8300000, guid: 4e25d1dcaf5c4195b3f128348b6e1864, type: 3}
     volume: 0.55
-    pitchVariation: 0.08
+    pitchVariation: 0
   cheer:
     clips:
     - {fileID: 8300000, guid: 5328cc3d634e48559acdf8086fbb2f5c, type: 3}

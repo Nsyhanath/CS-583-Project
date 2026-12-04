@@ -97,7 +97,8 @@ namespace StrikeZone
             // Loudness: ears hear in ratios, so a gentle tap should still be clearly audible.
             float volume = Mathf.Lerp(0.18f, 1f, Mathf.Sqrt(strength));
             // A hard hit excites the lower, fuller ring; a light tap sounds thinner and higher.
-            float pitch = Mathf.Lerp(1.12f, 0.94f, strength);
+            // That only suits the built-in synthesized sounds. A recording is played exactly as recorded.
+            float pitch = AudioManager.HasClips(sound) ? 1f : Mathf.Lerp(1.12f, 0.94f, strength);
             float pan = Mathf.Clamp(transform.position.x / PanWidth, -1f, 1f) * 0.6f;
             AudioManager.Play(sound, volume, pan, pitch);
         }
