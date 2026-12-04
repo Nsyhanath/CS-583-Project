@@ -13,7 +13,7 @@ Recordings from [Pixabay](https://pixabay.com), used under the Pixabay Content L
 | SFX/Crowd/CrowdCheerLong.wav, CrowdApplause.wav | Crowd Cheering (6229), level raised / trimmed | freesound_community |
 | SFX/Pins/StrikeChop*.wav | Short pieces cut from the two strike recordings above | emycutiepants, freesound_community |
 
-From [Freesound](https://freesound.org):
+From [Freesound](https://freesound.org), licensed Creative Commons 0 (public domain) — https://freesound.org/s/499788/:
 
 | File | Original | Author |
 | --- | --- | --- |
