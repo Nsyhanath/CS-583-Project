@@ -19,6 +19,9 @@ namespace StrikeZone
         GutterBall,
         GameOver,
         HighScore,
+        PinDeck,
+        PinWall,
+        PinCrash,
     }
 
     /// <summary>One sound effect. Several clips = a random one each time, so repeats don't sound identical.</summary>
@@ -65,10 +68,16 @@ namespace StrikeZone
         public SfxSlot gutter = new SfxSlot();
 
         [Header("Pins")]
-        [Tooltip("The big crash when the ball first reaches the pins.")]
-        public SfxSlot pinHit = new SfxSlot();
-        [Tooltip("One pin knocking into something. Plays many times in a row.")]
-        public SfxSlot pinClatter = new SfxSlot { volume = 0.6f, pitchVariation = 0.15f };
+        [Tooltip("The ball hitting one pin: a heavy thump. Plays for every pin the ball touches.")]
+        public SfxSlot pinHit = new SfxSlot { pitchVariation = 0.06f };
+        [Tooltip("One pin hitting another pin: the bright clack. Plays many times in a crash.")]
+        public SfxSlot pinClatter = new SfxSlot { volume = 0.8f, pitchVariation = 0.08f };
+        [Tooltip("A pin landing on the lane: a lower wooden knock.")]
+        public SfxSlot pinDeck = new SfxSlot { volume = 0.7f, pitchVariation = 0.08f };
+        [Tooltip("A pin hitting a kickback or the back cushion: a padded thud.")]
+        public SfxSlot pinWall = new SfxSlot { volume = 0.7f, pitchVariation = 0.08f };
+        [Tooltip("A whole strike heard from a distance. Used by the lanes either side of the player's.")]
+        public SfxSlot pinCrash = new SfxSlot { pitchVariation = 0.06f };
         public SfxSlot pinsetter = new SfxSlot { volume = 0.5f };
 
         [Header("Meters and menus")]
@@ -100,6 +109,9 @@ namespace StrikeZone
                 case Sfx.GutterBall: return gutterBall;
                 case Sfx.GameOver: return gameOver;
                 case Sfx.HighScore: return highScore;
+                case Sfx.PinDeck: return pinDeck;
+                case Sfx.PinWall: return pinWall;
+                case Sfx.PinCrash: return pinCrash;
                 default: return null;
             }
         }

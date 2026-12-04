@@ -24,7 +24,7 @@ namespace StrikeZone
         const string MutedKey = "StrikeZone.Muted";
         const string TitleScene = "TitleScreen";
         const string AlleyScene = "BowlingAlley";
-        const int Voices = 10;
+        const int Voices = 24; // a strike can set off twenty-odd pin sounds in half a second
         const float CrossfadeSeconds = 1.2f;
 
         public static AudioManager Instance { get; private set; }
@@ -47,10 +47,13 @@ namespace StrikeZone
 
         // ---------- Static shortcuts ----------
 
-        /// <summary>Plays a sound effect. Scale is an extra volume multiplier (for example, a harder hit is louder).</summary>
-        public static void Play(Sfx sound, float scale = 1f)
+        /// <summary>
+        /// Plays a sound effect. Scale is an extra volume multiplier (a harder hit is louder), pan places it
+        /// between the left (-1) and right (1) speaker, and pitch above 1 makes it higher (a lighter knock).
+        /// </summary>
+        public static void Play(Sfx sound, float scale = 1f, float pan = 0f, float pitch = 1f)
         {
-            if (Instance != null) Instance.PlaySfx(sound, scale);
+            if (Instance != null) Instance.PlaySfx(sound, scale, pan, pitch);
         }
 
         public static float MusicVolume
@@ -168,7 +171,7 @@ namespace StrikeZone
 
         // ---------- Sound effects ----------
 
-        void PlaySfx(Sfx sound, float scale)
+        void PlaySfx(Sfx sound, float scale, float pan, float pitch)
         {
             var slot = Library.Slot(sound);
             if (slot == null) return;
@@ -181,7 +184,8 @@ namespace StrikeZone
             nextVoice = (nextVoice + 1) % voices.Length;
             voice.Stop();
             voice.clip = clip;
-            voice.pitch = 1f + Random.Range(-slot.pitchVariation, slot.pitchVariation);
+            voice.pitch = pitch * (1f + Random.Range(-slot.pitchVariation, slot.pitchVariation));
+            voice.panStereo = Mathf.Clamp(pan, -1f, 1f);
             voice.volume = Mathf.Clamp01(slot.volume * scale * sfxVolume);
             voice.Play();
         }

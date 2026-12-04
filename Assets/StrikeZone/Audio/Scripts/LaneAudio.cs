@@ -4,7 +4,7 @@ using UnityEngine;
 namespace StrikeZone
 {
     /// <summary>
-    /// Turns what happens on the lane into sound: the release, the rolling rumble, gutters, the pin crash,
+    /// Turns what happens on the lane into sound: the release, the rolling rumble, gutters, the pins (via PinAudio),
     /// the pinsetter, the placement lock, and a stinger for strikes, spares and the end of the game.
     /// Lives on the Bowling Lane object. It only listens to the lane and game; it changes nothing about them.
     /// </summary>
@@ -37,7 +37,6 @@ namespace StrikeZone
         {
             lane.BallReleased += OnReleased;
             lane.BallEnteredGutter += OnGutter;
-            lane.BallHitPins += OnHitPins;
             if (game != null) game.RollScored += OnRollScored;
         }
 
@@ -45,7 +44,6 @@ namespace StrikeZone
         {
             lane.BallReleased -= OnReleased;
             lane.BallEnteredGutter -= OnGutter;
-            lane.BallHitPins -= OnHitPins;
             if (game != null) game.RollScored -= OnRollScored;
         }
 
@@ -55,8 +53,11 @@ namespace StrikeZone
             lastState = lane.State;
             wasLocked = placement != null && placement.Locked;
 
+            // Each pin makes its own sounds from its own collisions (see PinAudio), so a crash is built
+            // from what actually happens on the deck instead of one canned recording.
             foreach (var pin in lane.pinSetter.Pins)
                 if (pin.GetComponent<PinAudio>() == null) pin.gameObject.AddComponent<PinAudio>();
+            PlaceholderSounds.Warm();
 
             var library = AudioManager.Instance != null ? AudioManager.Instance.Library : null;
             rumble.clip = library != null && library.ballRollLoop != null ? library.ballRollLoop : PlaceholderSounds.RollLoop();
@@ -65,13 +66,6 @@ namespace StrikeZone
         void OnReleased() => AudioManager.Play(Sfx.BallRelease);
 
         void OnGutter() => AudioManager.Play(Sfx.Gutter);
-
-        void OnHitPins()
-        {
-            // A faster ball makes a bigger crash.
-            float speed = lane.ball.LastVelocity.magnitude;
-            AudioManager.Play(Sfx.PinHit, Mathf.Lerp(0.55f, 1f, Mathf.InverseLerp(3f, 9f, speed)));
-        }
 
         void OnRollScored(RollOutcome outcome)
         {

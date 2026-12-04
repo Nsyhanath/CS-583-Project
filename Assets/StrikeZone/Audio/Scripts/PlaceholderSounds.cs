@@ -5,22 +5,74 @@ using UnityEngine;
 namespace StrikeZone
 {
     /// <summary>
-    /// Stand-in sound effects made from code (sine waves and noise), used for any SoundLibrary slot that is
-    /// still empty. They are meant to be replaced: drop a real clip into the slot and the placeholder is ignored.
+    /// Sound effects made from code, used for any SoundLibrary slot that is still empty.
+    /// Drop a real clip into a slot and the built-in sound for it is ignored.
+    ///
+    /// The pin sounds are modelled on how a real pin rings. A struck pin is a hard maple body in a plastic shell:
+    /// it gives a sharp click at the moment of contact, then rings at a handful of fixed pitches ("modes") that
+    /// are not musical multiples of each other, with the high ones dying away fastest. Each pin sound is built
+    /// from exactly that: a click plus a set of decaying tones, then a touch of room echo for the alley.
+    /// Several slightly different versions of each are made so that a crash never sounds like one clip repeated.
     /// </summary>
     public static class PlaceholderSounds
     {
         const int Rate = 44100;
 
-        static readonly Dictionary<Sfx, AudioClip> cache = new Dictionary<Sfx, AudioClip>();
+        static readonly Dictionary<Sfx, AudioClip[]> cache = new Dictionary<Sfx, AudioClip[]>();
         static AudioClip rollLoop;
 
+        // How a pin rings. Each number is a pitch as a multiple of the lowest one, with how loud it is.
+        static readonly float[] PinModes = { 1f, 1.47f, 2.09f, 2.76f, 3.59f, 4.41f, 5.6f, 7.1f, 9.2f };
+        static readonly float[] PinGains = { 1f, 0.8f, 0.9f, 0.6f, 0.7f, 0.45f, 0.35f, 0.25f, 0.15f };
+        // The lane is a long wooden board: fewer, lower, more spread-out pitches.
+        static readonly float[] WoodModes = { 1f, 2.3f, 3.6f, 5.1f, 6.8f };
+        static readonly float[] WoodGains = { 1f, 0.7f, 0.5f, 0.3f, 0.18f };
+        // Kickbacks and cushions are padded panels: a dull bonk with almost no ring.
+        static readonly float[] PanelModes = { 1f, 1.9f, 2.7f };
+        static readonly float[] PanelGains = { 1f, 0.5f, 0.25f };
+
+        /// <summary>A clip for this sound. Sounds with several versions return a random one each time.</summary>
         public static AudioClip Get(Sfx sound)
         {
-            if (cache.TryGetValue(sound, out var clip) && clip != null) return clip;
-            clip = ToClip("Placeholder " + sound, Build(sound));
-            cache[sound] = clip;
-            return clip;
+            var clips = Variants(sound);
+            return clips[UnityEngine.Random.Range(0, clips.Length)];
+        }
+
+        /// <summary>Builds the pin sounds ahead of time, so the first crash of the game doesn't stutter.</summary>
+        public static void Warm()
+        {
+            Variants(Sfx.PinHit);
+            Variants(Sfx.PinClatter);
+            Variants(Sfx.PinDeck);
+            Variants(Sfx.PinWall);
+            Variants(Sfx.PinCrash);
+        }
+
+        static AudioClip[] Variants(Sfx sound)
+        {
+            if (cache.TryGetValue(sound, out var clips) && clips[0] != null) return clips;
+            clips = new AudioClip[VariantCount(sound)];
+            for (int i = 0; i < clips.Length; i++)
+            {
+                // A fixed seed per version: the sounds are the same every time the game runs.
+                var random = new System.Random((int)sound * 131 + i * 17 + 5);
+                clips[i] = ToClip("Built-in " + sound + " " + (i + 1), Build(sound, random));
+            }
+            cache[sound] = clips;
+            return clips;
+        }
+
+        static int VariantCount(Sfx sound)
+        {
+            switch (sound)
+            {
+                case Sfx.PinClatter: return 8;
+                case Sfx.PinDeck: return 6;
+                case Sfx.PinHit: return 4;
+                case Sfx.PinWall: return 4;
+                case Sfx.PinCrash: return 3;
+                default: return 1;
+            }
         }
 
         /// <summary>Two seconds of low rumble that loops without a click.</summary>
@@ -47,13 +99,12 @@ namespace StrikeZone
                 float k = i < fade ? i / (float)fade : 1f;
                 data[i] = raw[i] * k + (i < fade ? raw[length + i] * (1f - k) : 0f);
             }
-            rollLoop = ToClip("Placeholder Ball Roll", data);
+            rollLoop = ToClip("Built-in Ball Roll", data);
             return rollLoop;
         }
 
-        static float[] Build(Sfx sound)
+        static float[] Build(Sfx sound, System.Random random)
         {
-            var random = new System.Random((int)sound * 31 + 5);
             switch (sound)
             {
                 case Sfx.BallRelease:
@@ -73,16 +124,54 @@ namespace StrikeZone
                 }
                 case Sfx.PinHit:
                 {
-                    // A crash is a handful of single knocks landing close together.
+                    // The ball driving into a pin: a heavy low thump with the pin's ring on top.
                     var d = Buffer(0.9f);
-                    for (int i = 0; i < 9; i++)
-                        Knock(d, random, i == 0 ? 0f : (float)random.NextDouble() * 0.35f, i == 0 ? 1f : 0.35f + (float)random.NextDouble() * 0.4f);
+                    BallThock(d, random, 0f, 1f);
+                    Finish(d, 0.10f);
                     return d;
                 }
                 case Sfx.PinClatter:
                 {
-                    var d = Buffer(0.3f);
-                    Knock(d, random, 0f, 1f);
+                    // Pin against pin: the bright "clack".
+                    var d = Buffer(0.8f);
+                    PinClack(d, random, 0f, 1f);
+                    Finish(d, 0.10f);
+                    return d;
+                }
+                case Sfx.PinDeck:
+                {
+                    // A pin falling onto the lane: a lower wooden knock, sometimes rattling to rest.
+                    var d = Buffer(1.1f);
+                    DeckKnock(d, random, 0f, 1f, true);
+                    Finish(d, 0.09f);
+                    return d;
+                }
+                case Sfx.PinWall:
+                {
+                    // A pin thrown into a kickback or the back cushion: a padded thud.
+                    var d = Buffer(0.8f);
+                    PanelThud(d, random, 0f, 1f);
+                    Finish(d, 0.12f);
+                    return d;
+                }
+                case Sfx.PinCrash:
+                {
+                    // A whole strike heard from a few lanes away: the same sounds piled up, then muffled by distance.
+                    var d = Buffer(2.2f);
+                    BallThock(d, random, 0f, 1f);
+                    int hits = random.Next(14, 23);
+                    for (int i = 0; i < hits; i++)
+                    {
+                        // Most collisions happen in the first fifth of a second, then they thin out.
+                        float at = 0.02f + Mathf.Min(1.1f, -Mathf.Log(1f - (float)random.NextDouble() * 0.999f) * 0.16f);
+                        float level = Mathf.Lerp(0.35f, 1f, (float)random.NextDouble()) * Mathf.Exp(-at * 1.8f);
+                        double kind = random.NextDouble();
+                        if (kind < 0.6) PinClack(d, random, at, level);
+                        else if (kind < 0.85) DeckKnock(d, random, at, level, false);
+                        else PanelThud(d, random, at, level);
+                    }
+                    LowPass(d, 3000f);
+                    Finish(d, 0.35f);
                     return d;
                 }
                 case Sfx.Pinsetter:
@@ -178,15 +267,145 @@ namespace StrikeZone
             }
         }
 
-        /// <summary>One wooden knock: a sharp crack plus a few ringing tones.</summary>
-        static void Knock(float[] data, System.Random random, float start, float amplitude)
+        // ---------- Pin impacts ----------
+
+        /// <summary>
+        /// A set of ringing tones that die away, like a struck object. BaseHz is the lowest pitch, ratios and gains
+        /// describe the others, and ringSeconds is how long the lowest one lasts. Higher tones fade faster,
+        /// which is what makes wood sound like wood and not like a bell.
+        /// </summary>
+        static void Ring(float[] data, System.Random random, float start, float baseHz, float[] ratios, float[] gains,
+            float ringSeconds, float amplitude)
         {
-            float tune = 0.85f + (float)random.NextDouble() * 0.3f;
-            Noise(data, random, start, 0.05f, 0.7f * amplitude, 70f, 0.9f);
-            Tone(data, start, 0.2f, 940f * tune, 900f * tune, 0.35f * amplitude, 28f);
-            Tone(data, start, 0.16f, 1480f * tune, 1440f * tune, 0.22f * amplitude, 34f);
-            Tone(data, start, 0.12f, 2250f * tune, 2200f * tune, 0.12f * amplitude, 40f);
-            Tone(data, start, 0.12f, 310f * tune, 280f * tune, 0.3f * amplitude, 30f);
+            int first = (int)(start * Rate);
+            for (int k = 0; k < ratios.Length; k++)
+            {
+                float hz = baseHz * ratios[k] * (0.985f + (float)random.NextDouble() * 0.03f);
+                if (hz > Rate * 0.45f) continue;
+                float life = ringSeconds / (1f + 0.45f * k);
+                float gain = amplitude * gains[k] * (0.7f + (float)random.NextDouble() * 0.6f);
+                float phase = (float)random.NextDouble() * 2f * Mathf.PI;
+                int count = (int)(life * 7f * Rate);
+                for (int i = 0; i < count && first + i < data.Length; i++)
+                {
+                    float t = i / (float)Rate;
+                    float attack = 1f - Mathf.Exp(-t / 0.0004f); // a fraction of a millisecond: instant, but no pop
+                    data[first + i] += gain * attack * Mathf.Exp(-t / life) * Mathf.Sin(2f * Mathf.PI * hz * t + phase);
+                }
+            }
+        }
+
+        /// <summary>Pin against pin. Bright click, short ring, and now and then a second tap as the pins chatter.</summary>
+        static void PinClack(float[] data, System.Random random, float start, float amplitude)
+        {
+            float pitch = 560f + (float)random.NextDouble() * 150f;
+            Noise(data, random, start, 0.006f, 0.6f * amplitude, 700f, 1f);                      // the contact click
+            Tone(data, start, 0.02f, 4300f * pitch / 600f, 3900f * pitch / 600f, 0.2f * amplitude, 240f); // plastic shell "tick"
+            Ring(data, random, start, pitch, PinModes, PinGains, 0.032f, 0.5f * amplitude);
+
+            if (random.NextDouble() < 0.35)
+            {
+                float again = start + 0.009f + (float)random.NextDouble() * 0.009f;
+                Noise(data, random, again, 0.004f, 0.25f * amplitude, 800f, 1f);
+                Ring(data, random, again, pitch * 1.04f, PinModes, PinGains, 0.016f, 0.2f * amplitude);
+            }
+        }
+
+        /// <summary>The ball hitting a pin. The ball is heavy and solid, so most of the sound is a low thump.</summary>
+        static void BallThock(float[] data, System.Random random, float start, float amplitude)
+        {
+            float pitch = 380f + (float)random.NextDouble() * 70f;
+            Tone(data, start, 0.2f, 150f, 95f, 1f * amplitude, 33f);     // the thump
+            Tone(data, start, 0.3f, 72f, 66f, 0.4f * amplitude, 20f);    // the lane boards booming underneath
+            Noise(data, random, start, 0.008f, 0.5f * amplitude, 500f, 0.9f);
+            Ring(data, random, start, pitch, PinModes, PinGains, 0.03f, 0.55f * amplitude);
+        }
+
+        /// <summary>A pin landing on the lane. With rattle on, it may bounce a few times, each bounce quicker and quieter.</summary>
+        static void DeckKnock(float[] data, System.Random random, float start, float amplitude, bool rattle)
+        {
+            float pitch = 300f + (float)random.NextDouble() * 80f;
+            float gap = 0.07f + (float)random.NextDouble() * 0.04f;
+            int bounces = rattle && random.NextDouble() < 0.5 ? random.Next(2, 5) : 1;
+            for (int i = 0; i < bounces; i++)
+            {
+                Noise(data, random, start, 0.01f, 0.4f * amplitude, 350f, 0.5f);
+                Tone(data, start, 0.2f, 215f, 180f, 0.8f * amplitude, 25f);     // the board's own thud
+                Ring(data, random, start, pitch, WoodModes, WoodGains, 0.03f, 0.5f * amplitude);
+                Ring(data, random, start, pitch * 1.9f, PinModes, PinGains, 0.014f, 0.18f * amplitude); // the pin itself
+                start += gap;
+                gap *= 0.6f;
+                amplitude *= 0.55f;
+                pitch *= 1.03f;
+            }
+        }
+
+        /// <summary>A pin hitting a padded side panel or the back cushion.</summary>
+        static void PanelThud(float[] data, System.Random random, float start, float amplitude)
+        {
+            float pitch = 190f + (float)random.NextDouble() * 70f;
+            Noise(data, random, start, 0.05f, 0.7f * amplitude, 60f, 0.15f);
+            Ring(data, random, start, pitch, PanelModes, PanelGains, 0.025f, 0.8f * amplitude);
+            Ring(data, random, start, 640f, PinModes, PinGains, 0.012f, 0.12f * amplitude); // a little of the pin's ring
+        }
+
+        /// <summary>Muffles a sound by removing its high end, as distance does.</summary>
+        static void LowPass(float[] data, float cutoffHz)
+        {
+            float k = 1f - Mathf.Exp(-2f * Mathf.PI * cutoffHz / Rate);
+            float smooth = 0f;
+            for (int i = 0; i < data.Length; i++)
+            {
+                smooth += (data[i] - smooth) * k;
+                data[i] = smooth;
+            }
+        }
+
+        /// <summary>
+        /// Adds the echo of a big hard room and fades the very end so the clip doesn't cut off with a click.
+        /// Wet is how much echo: 0.1 is close by, 0.35 is across the building.
+        /// </summary>
+        static void Finish(float[] data, float wet)
+        {
+            // A standard small reverb: four echoes that feed back into themselves at different lengths,
+            // then two smearing stages so the echoes blur together instead of sounding like repeats.
+            int[] combs = { 1310, 1637, 1811, 1927 };
+            var echo = new float[data.Length];
+            foreach (int length in combs)
+            {
+                var line = new float[length];
+                int index = 0;
+                float damp = 0f;
+                for (int i = 0; i < data.Length; i++)
+                {
+                    float delayed = line[index];
+                    damp += (delayed - damp) * 0.6f;      // each trip round the room loses some treble
+                    line[index] = data[i] + damp * 0.74f;
+                    index = (index + 1) % length;
+                    echo[i] += delayed;
+                }
+            }
+            foreach (int length in new[] { 221, 75 })
+            {
+                var line = new float[length];
+                int index = 0;
+                for (int i = 0; i < echo.Length; i++)
+                {
+                    float delayed = line[index];
+                    float output = delayed - 0.6f * echo[i];
+                    line[index] = echo[i] + 0.6f * output;
+                    index = (index + 1) % length;
+                    echo[i] = output;
+                }
+            }
+
+            int fade = Rate / 50;
+            for (int i = 0; i < data.Length; i++)
+            {
+                data[i] += echo[i] * wet * 0.25f;
+                int fromEnd = data.Length - 1 - i;
+                if (fromEnd < fade) data[i] *= fromEnd / (float)fade;
+            }
         }
 
         /// <summary>A run of notes, arcade style. With a chord, the notes ring out together at the end.</summary>
