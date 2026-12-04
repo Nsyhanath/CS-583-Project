@@ -1,0 +1,239 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+
+namespace StrikeZone
+{
+    /// <summary>
+    /// Plays all music and sound effects. It creates itself when the game starts and survives scene changes,
+    /// so there is nothing to place in a scene and music carries on between the title screen and the alley.
+    ///
+    /// From any script:
+    ///   AudioManager.Play(Sfx.Strike);          play a sound effect
+    ///   AudioManager.MusicVolume = 0.5f;        0 to 1, remembered between sessions
+    ///   AudioManager.SfxVolume = 0.8f;
+    /// In game, M mutes and unmutes everything.
+    ///
+    /// The clips come from the SoundLibrary asset in Assets/StrikeZone/Resources.
+    /// </summary>
+    public sealed class AudioManager : MonoBehaviour
+    {
+        const string MusicVolumeKey = "StrikeZone.MusicVolume";
+        const string SfxVolumeKey = "StrikeZone.SfxVolume";
+        const string MutedKey = "StrikeZone.Muted";
+        const string TitleScene = "TitleScreen";
+        const string AlleyScene = "BowlingAlley";
+        const int Voices = 10;
+        const float CrossfadeSeconds = 1.2f;
+
+        public static AudioManager Instance { get; private set; }
+
+        public SoundLibrary Library { get; private set; }
+
+        AudioSource[] voices;
+        int nextVoice;
+        AudioSource musicA, musicB;
+        AudioSource currentMusic;
+        MusicTrack currentTrack;
+        Coroutine fade;
+        AudioListener ownListener;
+        float musicVolume = 0.7f;
+        float sfxVolume = 1f;
+        float duck = 1f;
+        float duckUntil;
+        bool muted;
+        Scene handledScene;
+
+        // ---------- Static shortcuts ----------
+
+        /// <summary>Plays a sound effect. Scale is an extra volume multiplier (for example, a harder hit is louder).</summary>
+        public static void Play(Sfx sound, float scale = 1f)
+        {
+            if (Instance != null) Instance.PlaySfx(sound, scale);
+        }
+
+        public static float MusicVolume
+        {
+            get => Instance != null ? Instance.musicVolume : PlayerPrefs.GetFloat(MusicVolumeKey, 0.7f);
+            set
+            {
+                PlayerPrefs.SetFloat(MusicVolumeKey, Mathf.Clamp01(value));
+                if (Instance != null) Instance.musicVolume = Mathf.Clamp01(value);
+            }
+        }
+
+        public static float SfxVolume
+        {
+            get => Instance != null ? Instance.sfxVolume : PlayerPrefs.GetFloat(SfxVolumeKey, 1f);
+            set
+            {
+                PlayerPrefs.SetFloat(SfxVolumeKey, Mathf.Clamp01(value));
+                if (Instance != null) Instance.sfxVolume = Mathf.Clamp01(value);
+            }
+        }
+
+        public static bool Muted
+        {
+            get => Instance != null ? Instance.muted : PlayerPrefs.GetInt(MutedKey, 0) == 1;
+            set
+            {
+                PlayerPrefs.SetInt(MutedKey, value ? 1 : 0);
+                if (Instance != null) Instance.muted = value;
+                AudioListener.volume = value ? 0f : 1f;
+            }
+        }
+
+        /// <summary>Turns the music down for a moment so a stinger can be heard over it.</summary>
+        public static void DuckMusic(float seconds)
+        {
+            if (Instance != null) Instance.duckUntil = Mathf.Max(Instance.duckUntil, Time.unscaledTime + seconds);
+        }
+
+        // ---------- Setup ----------
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Boot()
+        {
+            if (Instance != null) return;
+            var go = new GameObject("Audio Manager");
+            DontDestroyOnLoad(go);
+            go.AddComponent<AudioManager>();
+        }
+
+        void Awake()
+        {
+            Instance = this;
+            Library = Resources.Load<SoundLibrary>(SoundLibrary.ResourceName);
+            if (Library == null) Library = ScriptableObject.CreateInstance<SoundLibrary>();
+
+            musicVolume = PlayerPrefs.GetFloat(MusicVolumeKey, 0.7f);
+            sfxVolume = PlayerPrefs.GetFloat(SfxVolumeKey, 1f);
+            muted = PlayerPrefs.GetInt(MutedKey, 0) == 1;
+            AudioListener.volume = muted ? 0f : 1f;
+
+            voices = new AudioSource[Voices];
+            for (int i = 0; i < Voices; i++) voices[i] = NewSource("Voice " + (i + 1), false);
+            musicA = NewSource("Music A", true);
+            musicB = NewSource("Music B", true);
+            currentMusic = musicA;
+
+            SceneManager.sceneLoaded += OnSceneLoaded;
+        }
+
+        void Start() => EnterScene(SceneManager.GetActiveScene());
+
+        void OnDestroy()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            if (Instance == this) Instance = null;
+        }
+
+        AudioSource NewSource(string name, bool loop)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(transform, false);
+            var source = go.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.loop = loop;
+            source.spatialBlend = 0f; // 2D: same volume wherever the camera is
+            source.volume = 0f;
+            return source;
+        }
+
+        void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (mode == LoadSceneMode.Single) EnterScene(scene);
+        }
+
+        void EnterScene(Scene scene)
+        {
+            if (scene == handledScene) return;
+            handledScene = scene;
+
+            // Unity needs exactly one AudioListener. Use the scene's if it has one, otherwise our own.
+            bool sceneHasListener = false;
+            foreach (var listener in FindObjectsByType<AudioListener>())
+                if (listener != ownListener) sceneHasListener = true;
+            if (ownListener == null && !sceneHasListener) ownListener = gameObject.AddComponent<AudioListener>();
+            if (ownListener != null) ownListener.enabled = !sceneHasListener;
+
+            if (scene.name == TitleScene) PlayMusic(Library.titleMusic);
+            else if (scene.name == AlleyScene) PlayMusic(Library.alleyMusic);
+
+            // The scene builder adds LaneAudio. This covers a scene that was saved before it did.
+            var lane = FindAnyObjectByType<BowlingLane>();
+            if (lane != null && lane.GetComponent<LaneAudio>() == null) lane.gameObject.AddComponent<LaneAudio>();
+        }
+
+        // ---------- Sound effects ----------
+
+        void PlaySfx(Sfx sound, float scale)
+        {
+            var slot = Library.Slot(sound);
+            if (slot == null) return;
+
+            AudioClip clip = null;
+            if (slot.clips != null && slot.clips.Length > 0) clip = slot.clips[Random.Range(0, slot.clips.Length)];
+            if (clip == null) clip = PlaceholderSounds.Get(sound);
+
+            var voice = voices[nextVoice];
+            nextVoice = (nextVoice + 1) % voices.Length;
+            voice.Stop();
+            voice.clip = clip;
+            voice.pitch = 1f + Random.Range(-slot.pitchVariation, slot.pitchVariation);
+            voice.volume = Mathf.Clamp01(slot.volume * scale * sfxVolume);
+            voice.Play();
+        }
+
+        // ---------- Music ----------
+
+        /// <summary>Crossfades to a track. Asking for the track that is already playing does nothing.</summary>
+        public void PlayMusic(MusicTrack track)
+        {
+            var clip = track != null ? track.clip : null;
+            if (currentTrack != null && currentMusic.clip == clip && (clip == null || currentMusic.isPlaying)) return;
+
+            var from = currentMusic;
+            var to = currentMusic == musicA ? musicB : musicA;
+            currentMusic = to;
+            currentTrack = track;
+
+            to.clip = clip;
+            to.volume = 0f;
+            if (clip != null) to.Play();
+            BeatClock.Restart(clip != null ? track.bpm : 0f);
+
+            if (fade != null) StopCoroutine(fade);
+            fade = StartCoroutine(Crossfade(from, to));
+        }
+
+        IEnumerator Crossfade(AudioSource from, AudioSource to)
+        {
+            float fromStart = from.volume;
+            for (float t = 0f; t < CrossfadeSeconds; t += Time.unscaledDeltaTime)
+            {
+                float k = t / CrossfadeSeconds;
+                from.volume = Mathf.Lerp(fromStart, 0f, k);
+                to.volume = TargetMusicVolume() * k;
+                yield return null;
+            }
+            from.Stop();
+            from.volume = 0f;
+            fade = null;
+        }
+
+        float TargetMusicVolume() => (currentTrack != null ? currentTrack.volume : 0f) * musicVolume * duck;
+
+        void Update()
+        {
+            var keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.mKey.wasPressedThisFrame) Muted = !muted;
+
+            // Ease the music down while a stinger plays and back up afterwards.
+            float duckTarget = Time.unscaledTime < duckUntil ? 0.3f : 1f;
+            duck = Mathf.MoveTowards(duck, duckTarget, Time.unscaledDeltaTime * 2.5f);
+            if (fade == null && currentMusic != null) currentMusic.volume = TargetMusicVolume();
+        }
+    }
+}
