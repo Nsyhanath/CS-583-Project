@@ -41,7 +41,7 @@ namespace StrikeZone
 
         [Header("Sound")]
         [Tooltip("How loud this lane's pin crash is. Keep it low: it's background.")]
-        [Range(0f, 1f)] public float crashVolume = 0.16f;
+        [Range(0f, 1f)] public float crashVolume = 0.5f;
 
         Vector3[] homes;
         bool[] standing;
@@ -159,7 +159,14 @@ namespace StrikeZone
                 {
                     hit = true;
                     if (!gutter) knocked = KnockPins(x);
-                    if (knocked > 0) AudioManager.Play(Sfx.PinHit, crashVolume * Mathf.Lerp(0.5f, 1f, knocked / 10f));
+                    if (knocked > 0)
+                    {
+                        // More pins = bigger crash. Lanes to the left are heard on the left.
+                        // The lanes next door are louder than the ones at the far walls.
+                        float pan = Mathf.Clamp(laneX / 4f, -1f, 1f);
+                        float nearness = Mathf.Lerp(1f, 0.6f, Mathf.InverseLerp(1.7f, 3.5f, Mathf.Abs(laneX)));
+                        AudioManager.Play(Sfx.PinCrash, crashVolume * nearness * Mathf.Lerp(0.45f, 1f, knocked / 10f), pan);
+                    }
                 }
                 yield return null;
             }
