@@ -66,8 +66,8 @@ namespace StrikeZone
                     body.SetActive(true);
                     foreach (var collider in body.GetComponentsInChildren<Collider>(true)) Destroy(collider);
                 }
-                pupils[i * 2] = AddEye(dancer, -0.0125f);
-                pupils[i * 2 + 1] = AddEye(dancer, 0.0125f);
+                pupils[i * 2] = AddEye(dancer, -0.0145f);
+                pupils[i * 2 + 1] = AddEye(dancer, 0.0145f);
                 dancers[i] = dancer;
             }
 
@@ -85,7 +85,7 @@ namespace StrikeZone
         /// <summary>A white eyeball with a black pupil on the front of the pin's head. Returns the pupil.</summary>
         static Transform AddEye(Transform dancer, float x)
         {
-            var eye = Ball("Eye", dancer, new Vector3(x, 0.338f, -0.027f), 0.021f, Color.white);
+            var eye = Ball("Eye", dancer, new Vector3(x, 0.338f, -0.026f), 0.027f, Color.white);
             return Ball("Pupil", eye, new Vector3(0f, 0f, -0.38f), 0.45f, Color.black);
         }
 
@@ -152,7 +152,7 @@ namespace StrikeZone
             transform.localRotation = Quaternion.identity;
             spotlight.transform.localPosition = new Vector3(0f, floor + pinSize * 1.4f, -Distance * 0.55f);
             spotlight.range = Distance * 4f + pinSize * 4f;
-            spotlight.intensity = 2.2f;
+            spotlight.intensity = 0.55f;
 
             float beats = BeatClock.Beats;
             for (int i = 0; i < count; i++)
