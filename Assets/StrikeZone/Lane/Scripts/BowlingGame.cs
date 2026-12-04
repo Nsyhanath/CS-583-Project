@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
@@ -18,11 +19,37 @@ namespace StrikeZone
 
         internal Transform ScoreScreen => scorebug?.Screen;
 
+        /// <summary>
+        /// Fired once per roll, after it is scored. Says whether it was a strike, spare, gutter or open roll,
+        /// the strike streak, and whether the game just ended. Sound, camera and celebrations hook in here.
+        /// </summary>
+        public event Action<RollOutcome> RollScored;
+
+        /// <summary>Fired when the player starts a new game after game over.</summary>
+        public event Action GameRestarted;
+
+        /// <summary>True while the pinsetter is being held back for a celebration.</summary>
+        public bool PinsetterHeld => Time.time < pinsetterHoldUntil;
+
         BowlingLane lane;
         BowlingScore score;
         BowlingScorebug scorebug;
         TextMeshProUGUI inspectHint;
         int highScore;
+        int strikeStreak;
+        float pinsetterHoldUntil;
+
+        /// <summary>
+        /// Keeps the pins and ball where they are for at least this many seconds from now, so a celebration
+        /// can play before the next rack. Call it from a RollScored handler. The longest request wins.
+        /// </summary>
+        public void HoldPinsetter(float seconds)
+        {
+            pinsetterHoldUntil = Mathf.Max(pinsetterHoldUntil, Time.time + seconds);
+        }
+
+        /// <summary>Ends a hold early, for example when the player skips a celebration.</summary>
+        public void ReleasePinsetter() => pinsetterHoldUntil = 0f;
 
         void Awake() => lane = GetComponent<BowlingLane>();
         void OnEnable() => lane.ThrowResolved += OnThrowResolved;
@@ -45,8 +72,11 @@ namespace StrikeZone
             if (!score.IsComplete || !keyboard.rKey.wasPressedThisFrame) return;
 
             score = new BowlingScore();
+            strikeStreak = 0;
+            pinsetterHoldUntil = 0f;
             lane.RestartGame();
             SetInspecting(false);
+            GameRestarted?.Invoke();
         }
 
         void SetInspecting(bool inspecting)
@@ -59,12 +89,25 @@ namespace StrikeZone
 
         void OnThrowResolved(ThrowResult result)
         {
-            bool rackAll = score.RecordRoll(result.knockedThisThrow);
+            // Read these before the roll is recorded: recording moves the score on to the next ball.
+            int frame = score.Frame;
+            int ball = score.Ball;
+            int standingBefore = score.PinsStanding;
+            int pins = result.knockedThisThrow;
+
+            RollKind kind = RollKind.Open;
+            if (pins == standingBefore) kind = standingBefore == 10 ? RollKind.Strike : RollKind.Spare;
+            else if (pins == 0 && result.gutter) kind = RollKind.Gutter;
+            strikeStreak = kind == RollKind.Strike ? strikeStreak + 1 : 0;
+
+            bool newHighScore = false;
+            bool rackAll = score.RecordRoll(pins);
             if (score.IsComplete)
             {
                 lane.FinishGame();
                 if (score.Total > highScore)
                 {
+                    newHighScore = true;
                     highScore = score.Total;
                     PlayerPrefs.SetInt(HighScoreKey, highScore);
                     PlayerPrefs.Save();
@@ -78,11 +121,27 @@ namespace StrikeZone
             }
 
             RefreshScorebug();
+
+            RollScored?.Invoke(new RollOutcome
+            {
+                kind = kind,
+                pins = pins,
+                frame = frame,
+                ball = ball,
+                strikeStreak = strikeStreak,
+                total = score.Total,
+                gameOver = score.IsComplete,
+                newHighScore = newHighScore,
+                perfectGame = score.IsComplete && score.Total == 300,
+                throwResult = result,
+            });
         }
 
         IEnumerator PrepareNextBall(Vector3?[] leave)
         {
             yield return new WaitForSeconds(pinsetterDelay);
+            // A celebration can ask for more time with HoldPinsetter().
+            while (PinsetterHeld) yield return null;
             if (leave == null) lane.RackAll();
             else lane.ClearFallen(leave);
         }

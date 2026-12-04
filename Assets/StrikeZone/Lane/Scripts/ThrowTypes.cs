@@ -39,4 +39,42 @@ namespace StrikeZone
         /// <summary>Ball direction at first pin contact, degrees. Negative = moving left.</summary>
         public float entryAngleDeg;
     }
+
+    public enum RollKind
+    {
+        /// <summary>Some or no pins, rack not cleared.</summary>
+        Open,
+        /// <summary>No pins, and the ball went in the gutter.</summary>
+        Gutter,
+        /// <summary>Cleared what was left of the rack on a later ball.</summary>
+        Spare,
+        /// <summary>All ten pins from a full rack.</summary>
+        Strike,
+    }
+
+    /// <summary>
+    /// Reported once per roll by BowlingGame.RollScored, after the roll is on the scorecard.
+    /// Sound, camera and celebrations listen to this instead of working out strikes and spares themselves.
+    /// </summary>
+    public struct RollOutcome
+    {
+        public RollKind kind;
+        /// <summary>Pins knocked down by this roll.</summary>
+        public int pins;
+        /// <summary>Frame (1-10) and ball (1-3) that was just rolled.</summary>
+        public int frame;
+        public int ball;
+        /// <summary>Strikes in a row including this roll. 2 = double, 3 = turkey. 0 unless kind is Strike.</summary>
+        public int strikeStreak;
+        /// <summary>Game total after this roll.</summary>
+        public int total;
+        /// <summary>This was the last roll of the game.</summary>
+        public bool gameOver;
+        /// <summary>The game ended on a new high score.</summary>
+        public bool newHighScore;
+        /// <summary>The game ended on 300.</summary>
+        public bool perfectGame;
+        /// <summary>The physics result this roll was scored from (gutter, impact speed, standing pins).</summary>
+        public ThrowResult throwResult;
+    }
 }

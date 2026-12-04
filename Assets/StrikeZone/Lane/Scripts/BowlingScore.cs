@@ -16,6 +16,8 @@ namespace StrikeZone
         public int Frame { get; private set; } = 1;
         public int Ball { get; private set; } = 1;
         public bool IsComplete { get; private set; }
+        /// <summary>Pins standing for the next roll. 10 means a fresh rack.</summary>
+        public int PinsStanding => pinsAvailable;
 
         // Include bonus pins as they're earned, even when a strike is still waiting on its second bonus ball.
         public int Total => CalculateTotal(FrameCount, false).GetValueOrDefault();

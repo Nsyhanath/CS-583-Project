@@ -16,8 +16,14 @@ namespace StrikeZone.EditorTools
     /// Art-safe: materials, textures, meshes, prefabs, physics materials and config assets are only
     /// created when they are MISSING. Edit them freely; re-running the menu keeps your changes.
     /// The scene file itself IS rebuilt from scratch, so put art changes in those assets, not in the scene.
+    ///
+    /// Anything that must survive a rebuild is created here in code. Each feature has its own file:
+    ///   BowlingAlleySetup.Meters.cs       placement and power meters
+    ///   BowlingAlleySetup.Cameras.cs      camera rig
+    ///   BowlingAlleySetup.Audio.cs        sound effects and music
+    ///   BowlingAlleySetup.Celebration.cs  strike / spare celebrations
     /// </summary>
-    public static class BowlingAlleySetup
+    public static partial class BowlingAlleySetup
     {
         public const string SceneName = "BowlingAlley";
         const string ScenePath = "Assets/Scenes/" + SceneName + ".unity";
@@ -87,12 +93,18 @@ namespace StrikeZone.EditorTools
             BuildSign(alley);
 
             var lane = BuildGameplay(a);
-            cam.AddComponent<LaneCamera>().lane = lane;
 
             new GameObject("Scene Flow").AddComponent<ReturnToTitle>();
             var game = lane.gameObject.AddComponent<BowlingGame>();
-            game.hud = BuildHud();
+            var hud = BuildHud();
+            game.hud = hud;
             game.scoreboardCabinet = a.divider;
+
+            // One call per feature. Each lives in its own BowlingAlleySetup.<Feature>.cs file.
+            BuildMeters(hud, lane);
+            BuildCameras(cam, lane, game);
+            BuildAudio(lane, game);
+            BuildCelebration(lane, game, hud);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             UpdateBuildScenes();

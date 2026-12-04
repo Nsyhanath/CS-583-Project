@@ -1,0 +1,130 @@
+using System.Collections;
+using UnityEngine;
+
+namespace StrikeZone
+{
+    /// <summary>
+    /// Turns what happens on the lane into sound: the release, the rolling rumble, gutters, the pin crash,
+    /// the pinsetter, the placement lock, and a stinger for strikes, spares and the end of the game.
+    /// Lives on the Bowling Lane object. It only listens to the lane and game; it changes nothing about them.
+    /// </summary>
+    [RequireComponent(typeof(BowlingLane))]
+    public class LaneAudio : MonoBehaviour
+    {
+        [Tooltip("Ball speed (m/s) at which the rolling rumble is at full volume.")]
+        public float fullRumbleSpeed = 8f;
+
+        BowlingLane lane;
+        BowlingGame game;
+        PlacementMeter placement;
+        AudioSource rumble;
+        LaneState lastState;
+        bool wasLocked;
+
+        void Awake()
+        {
+            lane = GetComponent<BowlingLane>();
+            game = GetComponent<BowlingGame>();
+
+            rumble = gameObject.AddComponent<AudioSource>();
+            rumble.playOnAwake = false;
+            rumble.loop = true;
+            rumble.spatialBlend = 0f;
+            rumble.volume = 0f;
+        }
+
+        void OnEnable()
+        {
+            lane.BallReleased += OnReleased;
+            lane.BallEnteredGutter += OnGutter;
+            lane.BallHitPins += OnHitPins;
+            if (game != null) game.RollScored += OnRollScored;
+        }
+
+        void OnDisable()
+        {
+            lane.BallReleased -= OnReleased;
+            lane.BallEnteredGutter -= OnGutter;
+            lane.BallHitPins -= OnHitPins;
+            if (game != null) game.RollScored -= OnRollScored;
+        }
+
+        void Start()
+        {
+            placement = FindAnyObjectByType<PlacementMeter>();
+            lastState = lane.State;
+            wasLocked = placement != null && placement.Locked;
+
+            foreach (var pin in lane.pinSetter.Pins)
+                if (pin.GetComponent<PinAudio>() == null) pin.gameObject.AddComponent<PinAudio>();
+
+            var library = AudioManager.Instance != null ? AudioManager.Instance.Library : null;
+            rumble.clip = library != null && library.ballRollLoop != null ? library.ballRollLoop : PlaceholderSounds.RollLoop();
+        }
+
+        void OnReleased() => AudioManager.Play(Sfx.BallRelease);
+
+        void OnGutter() => AudioManager.Play(Sfx.Gutter);
+
+        void OnHitPins()
+        {
+            // A faster ball makes a bigger crash.
+            float speed = lane.ball.LastVelocity.magnitude;
+            AudioManager.Play(Sfx.PinHit, Mathf.Lerp(0.55f, 1f, Mathf.InverseLerp(3f, 9f, speed)));
+        }
+
+        void OnRollScored(RollOutcome outcome)
+        {
+            if (outcome.kind == RollKind.Strike) Stinger(Sfx.Strike, 1.5f);
+            else if (outcome.kind == RollKind.Spare) Stinger(Sfx.Spare, 0.9f);
+            else if (outcome.kind == RollKind.Gutter) Stinger(Sfx.GutterBall, 1f);
+
+            if (outcome.gameOver) StartCoroutine(EndOfGame(outcome));
+        }
+
+        static void Stinger(Sfx sound, float seconds)
+        {
+            AudioManager.DuckMusic(seconds);
+            AudioManager.Play(sound);
+        }
+
+        IEnumerator EndOfGame(RollOutcome outcome)
+        {
+            // Let the strike or spare stinger finish first.
+            yield return new WaitForSeconds(outcome.kind == RollKind.Open ? 0.6f : 1.8f);
+            Stinger(outcome.newHighScore ? Sfx.HighScore : Sfx.GameOver, 2.2f);
+        }
+
+        void Update()
+        {
+            // Pinsetter: the lane just became ready again after a throw (or a new game).
+            if (lane.State == LaneState.Ready && lastState != LaneState.Ready) AudioManager.Play(Sfx.Pinsetter);
+            lastState = lane.State;
+
+            // Placement meter: the player just locked the ball's position.
+            bool locked = placement != null && placement.Locked;
+            if (locked && !wasLocked) AudioManager.Play(Sfx.MeterLock);
+            wasLocked = locked;
+
+            UpdateRumble();
+        }
+
+        void UpdateRumble()
+        {
+            var ball = lane.ball;
+            bool rolling = lane.State == LaneState.Rolling && ball.Rolling && !ball.InPit && ball.transform.position.y > -0.05f;
+            float speed = rolling ? ball.Body.linearVelocity.magnitude : 0f;
+
+            var library = AudioManager.Instance != null ? AudioManager.Instance.Library : null;
+            float level = (library != null ? library.ballRollVolume : 0.55f) * AudioManager.SfxVolume;
+            float target = Mathf.InverseLerp(0.3f, fullRumbleSpeed, speed) * level;
+            if (ball.InGutter) target *= 0.6f; // duller in the channel
+
+            rumble.volume = Mathf.MoveTowards(rumble.volume, target, Time.deltaTime * 4f);
+            rumble.pitch = Mathf.Lerp(0.7f, 1.3f, Mathf.InverseLerp(0f, 9f, speed));
+
+            if (rumble.volume > 0.001f && !rumble.isPlaying) rumble.Play();
+            else if (rumble.volume <= 0.001f && rumble.isPlaying) rumble.Stop();
+        }
+    }
+}
