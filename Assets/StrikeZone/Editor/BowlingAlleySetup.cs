@@ -22,6 +22,7 @@ namespace StrikeZone.EditorTools
     ///   BowlingAlleySetup.Cameras.cs      camera rig
     ///   BowlingAlleySetup.Audio.cs        sound effects and music
     ///   BowlingAlleySetup.Celebration.cs  strike / spare celebrations
+    ///   BowlingAlleySetup.Background.cs   the lanes either side, with their simulated games
     /// </summary>
     public static partial class BowlingAlleySetup
     {
@@ -72,7 +73,12 @@ namespace StrikeZone.EditorTools
                     "Rebuild", "Cancel"))
                 return;
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            BuildScene();
+        }
 
+        /// <summary>Does the actual rebuild, with no questions asked. Build() is the menu entry that confirms first.</summary>
+        static void BuildScene()
+        {
             PointPlayButtonAtAlley();
             ApplyPhysicsSettings();
 
@@ -87,8 +93,7 @@ namespace StrikeZone.EditorTools
 
             var alley = new GameObject("Alley").transform;
             BuildLane(Group("Lane", alley), 0f, a, true);
-            BuildLane(Group("Neighbor Lane L", alley), -NeighborOffset, a, false);
-            BuildLane(Group("Neighbor Lane R", alley), NeighborOffset, a, false);
+            BuildBackgroundLanes(alley, a);
             BuildSurroundings(alley, a);
             BuildSign(alley);
 
@@ -377,11 +382,11 @@ namespace StrikeZone.EditorTools
 
         static void BuildSurroundings(Transform parent, Assets a)
         {
-            Box("Approach", parent, new Vector3(0f, -0.025f, -ApproachLength / 2f), new Vector3(5.2f, 0.05f, ApproachLength), a.approach, a.physLane);
+            Box("Approach", parent, new Vector3(0f, -0.025f, -ApproachLength / 2f), new Vector3(AlleyWidth, 0.05f, ApproachLength), a.approach, a.physLane);
             Box("Floor", parent, new Vector3(0f, -0.16f, 4.575f), new Vector3(30f, 0.1f, 29.15f), a.floor, null);
-            Box("Pit Floor", parent, new Vector3(0f, -0.5f, 19.70f), new Vector3(5.2f, 0.05f, 1.10f), a.pit, a.physCushion);
-            Box("Back Cushion", parent, new Vector3(0f, 0.10f, 20.25f), new Vector3(5.2f, 1.2f, 0.10f), a.cushion, a.physCushion);
-            Box("Masking Unit", parent, new Vector3(0f, 1.0f, 19.40f), new Vector3(5.2f, 0.9f, 0.15f), a.masking, null);
+            Box("Pit Floor", parent, new Vector3(0f, -0.5f, 19.70f), new Vector3(AlleyWidth, 0.05f, 1.10f), a.pit, a.physCushion);
+            Box("Back Cushion", parent, new Vector3(0f, 0.10f, 20.25f), new Vector3(AlleyWidth, 1.2f, 0.10f), a.cushion, a.physCushion);
+            Box("Masking Unit", parent, new Vector3(0f, 1.0f, 19.40f), new Vector3(AlleyWidth, 0.9f, 0.15f), a.masking, null);
             Box("Back Wall", parent, new Vector3(0f, 1.5f, 20.6f), new Vector3(12f, 4f, 0.2f), a.wall, null);
         }
 
