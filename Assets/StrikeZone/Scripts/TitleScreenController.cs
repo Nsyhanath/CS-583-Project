@@ -77,6 +77,7 @@ namespace StrikeZone
 
         public void Choose(MenuButton button)
         {
+            AudioManager.Play(Sfx.UiSelect);
             if (!string.IsNullOrEmpty(button.sceneToLoad) && Application.CanStreamedLevelBeLoaded(button.sceneToLoad))
             {
                 SceneManager.LoadScene(button.sceneToLoad);

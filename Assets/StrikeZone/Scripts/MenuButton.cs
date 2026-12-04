@@ -38,6 +38,8 @@ namespace StrikeZone
         {
             selected = true;
             if (marker != null) marker.SetActive(true);
+            // Skip the tick for the button that is selected automatically when the menu first appears.
+            if (Time.timeSinceLevelLoad > 0.3f) AudioManager.Play(Sfx.UiMove);
         }
 
         public void OnDeselect(BaseEventData eventData)
