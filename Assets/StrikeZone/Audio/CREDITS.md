@@ -19,4 +19,16 @@ From [Freesound](https://freesound.org), licensed Creative Commons 0 (public dom
 | --- | --- | --- |
 | SFX/Pins/PinKnock*.wav, PinTap*.wav | Single bowling pin knock (499788), cut into separate knocks and taps | rvgerxini |
 
-Everything else is synthesized in code (`Scripts/PlaceholderSounds.cs`).
+Everything else (the pinsetter and the strike, spare, gutter and game-over stingers) is synthesized in code (`Scripts/PlaceholderSounds.cs`).
+
+Sample pack supplied by the team — **source and licence still to be filled in here**:
+
+| File | Used for |
+| --- | --- |
+| SFX/Pack/BallRoll.wav | Ball rolling (looped; the end is crossfaded into the start) |
+| SFX/Pack/BallLand.wav | Ball landing at release |
+| SFX/Pack/GutterDrop*.wav | Ball dropping into the gutter |
+| SFX/Pack/HeavyCrash*.wav | The ball arriving in the pins |
+| SFX/Pack/Crash*.wav | Strikes on the neighbouring lanes |
+| SFX/Pack/PinThud*.wav | A pin hitting a side panel or cushion |
+| SFX/Pack/Bop*.wav, Tick*.wav, Click*.wav | Meter lock and menu sounds |

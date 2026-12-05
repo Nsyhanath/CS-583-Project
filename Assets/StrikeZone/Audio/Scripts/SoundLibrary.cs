@@ -26,6 +26,7 @@ namespace StrikeZone
         Cheer,
         CheerBig,
         Applause,
+        PinImpact,
     }
 
     /// <summary>One sound effect. Several clips = a random one each time, so repeats don't sound identical.</summary>
@@ -99,6 +100,8 @@ namespace StrikeZone
         public SfxSlot pinWall = new SfxSlot { volume = 0.7f, pitchVariation = 0.08f };
         [Tooltip("A whole strike heard from a distance. Used by the lanes either side of the player's.")]
         public SfxSlot pinCrash = new SfxSlot { pitchVariation = 0.06f };
+        [Tooltip("The weight of the ball arriving in the rack: one heavy crash under the pin-by-pin sounds. Empty = silent.")]
+        public SfxSlot pinImpact = new SfxSlot { volume = 0.45f, pitchVariation = 0.04f };
         public SfxSlot pinsetter = new SfxSlot { volume = 0.5f };
 
         [Header("Meters and menus")]
@@ -145,6 +148,7 @@ namespace StrikeZone
                 case Sfx.Cheer: return cheer;
                 case Sfx.CheerBig: return cheerBig;
                 case Sfx.Applause: return applause;
+                case Sfx.PinImpact: return pinImpact;
                 default: return null;
             }
         }
