@@ -10,8 +10,6 @@ namespace StrikeZone
     [DefaultExecutionOrder(-20)]
     public sealed class BowlingGame : MonoBehaviour
     {
-        const string HighScoreKey = "StrikeZone.BowlingHighScore";
-
         public Canvas hud;
         [Tooltip("The TVs over this lane.")]
         public ScoreTv scoreTv;
@@ -37,6 +35,8 @@ namespace StrikeZone
         TextMeshProUGUI inspectHint;
         int highScore;
         int strikeStreak;
+        int strikes, spares;
+        int gameNumber;
         float pinsetterHoldUntil;
 
         /// <summary>
@@ -51,10 +51,10 @@ namespace StrikeZone
         /// <summary>Ends a hold early, for example when the player skips a celebration.</summary>
         public void ReleasePinsetter() => pinsetterHoldUntil = 0f;
 
-        /// <summary>Forgets the best score, on disk and on the TVs. Settings › Data uses this.</summary>
+        /// <summary>Forgets every saved score, on disk and on the TVs. Settings › Saved data uses this.</summary>
         public static void ClearHighScore()
         {
-            PlayerPrefs.DeleteKey(HighScoreKey);
+            HighScores.Clear();
             var game = FindAnyObjectByType<BowlingGame>();
             if (game == null) return;
             game.highScore = 0;
@@ -68,7 +68,7 @@ namespace StrikeZone
         void Start()
         {
             score = new BowlingScore();
-            highScore = PlayerPrefs.GetInt(HighScoreKey, 0);
+            highScore = HighScores.Best;
             if (hud != null) inspectHint = CreateInspectHint(hud.transform);
             RefreshScorebug();
         }
@@ -82,6 +82,8 @@ namespace StrikeZone
 
             score = new BowlingScore();
             strikeStreak = 0;
+            strikes = spares = 0;
+            gameNumber++;
             pinsetterHoldUntil = 0f;
             lane.RestartGame();
             SetInspecting(false);
@@ -108,6 +110,8 @@ namespace StrikeZone
             if (pins == standingBefore) kind = standingBefore == 10 ? RollKind.Strike : RollKind.Spare;
             else if (pins == 0 && result.gutter) kind = RollKind.Gutter;
             strikeStreak = kind == RollKind.Strike ? strikeStreak + 1 : 0;
+            if (kind == RollKind.Strike) strikes++;
+            if (kind == RollKind.Spare) spares++;
 
             standing = result.standingMask;
             bool newHighScore = false;
@@ -115,13 +119,11 @@ namespace StrikeZone
             if (score.IsComplete)
             {
                 lane.FinishGame();
-                if (score.Total > highScore)
-                {
-                    newHighScore = true;
-                    highScore = score.Total;
-                    PlayerPrefs.SetInt(HighScoreKey, highScore);
-                    PlayerPrefs.Save();
-                }
+                newHighScore = score.Total > highScore;
+                // Saved straight away under the last name used, so it is kept even if the player quits now.
+                var entry = HighScores.Add(score.Total, strikes, spares);
+                highScore = HighScores.Best;
+                if (entry != null) StartCoroutine(AskForName(entry));
             }
             else
             {
@@ -145,6 +147,16 @@ namespace StrikeZone
                 perfectGame = score.IsComplete && score.Total == 300,
                 throwResult = result,
             });
+        }
+
+        /// <summary>Once the celebrations are over, asks whose score this is and shows the table.</summary>
+        IEnumerator AskForName(HighScoreEntry entry)
+        {
+            int game = gameNumber;
+            var celebrations = GetComponent<CelebrationDirector>();
+            yield return new WaitForSeconds(1.5f);
+            while ((celebrations != null && celebrations.Playing) || MenuPanel.Busy) yield return null;
+            if (game == gameNumber) HighScoresMenu.AskName(entry);
         }
 
         IEnumerator PrepareNextBall(Vector3?[] leave)

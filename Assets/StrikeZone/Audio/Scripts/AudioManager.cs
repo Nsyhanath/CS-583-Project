@@ -317,7 +317,8 @@ namespace StrikeZone
             UpdateAmbience();
 
             var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.mKey.wasPressedThisFrame) Muted = !muted;
+            // Not while a window is open: the player may be typing a name with an M in it.
+            if (!MenuPanel.Busy && keyboard != null && keyboard.mKey.wasPressedThisFrame) Muted = !muted;
 
             // Ease the music down while a stinger plays and back up afterwards.
             float duckTarget = Time.unscaledTime < duckUntil ? 0.3f : 1f;

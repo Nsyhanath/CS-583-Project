@@ -62,7 +62,7 @@ namespace StrikeZone
                 controls.lineSpacing = 22f;
 
                 panel.Header(right, "SAVED DATA");
-                Confirmed(panel, right, "ERASE HIGH SCORE", "HIGH SCORE ERASED", BowlingGame.ClearHighScore);
+                Confirmed(panel, right, "ERASE HIGH SCORES", "HIGH SCORES ERASED", BowlingGame.ClearHighScore);
                 panel.Button(right, "RESET ALL SETTINGS", () =>
                 {
                     GameSettings.ResetAll();
