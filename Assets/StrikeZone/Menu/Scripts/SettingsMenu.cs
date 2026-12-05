@@ -13,7 +13,7 @@ namespace StrikeZone
     {
         static readonly string[] OffOn = { "OFF", "ON" };
 
-        const string Controls =
+        internal const string Controls =
             "<color=#FFC846>SPACE</color>   Lock your aim, then throw\n" +
             "<color=#FFC846>Q  E</color>   Less or more hook\n" +
             "<color=#FFC846>A  D</color>   Nudge the ball as it rolls\n" +
