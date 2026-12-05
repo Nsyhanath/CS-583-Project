@@ -37,6 +37,7 @@ namespace StrikeZone
         {
             lane.BallReleased += OnReleased;
             lane.BallEnteredGutter += OnGutter;
+            lane.BallHitPins += OnHitPins;
             if (game != null) game.RollScored += OnRollScored;
         }
 
@@ -44,6 +45,7 @@ namespace StrikeZone
         {
             lane.BallReleased -= OnReleased;
             lane.BallEnteredGutter -= OnGutter;
+            lane.BallHitPins -= OnHitPins;
             if (game != null) game.RollScored -= OnRollScored;
         }
 
@@ -66,6 +68,17 @@ namespace StrikeZone
         void OnReleased() => AudioManager.Play(Sfx.BallRelease);
 
         void OnGutter() => AudioManager.Play(Sfx.Gutter);
+
+        /// <summary>
+        /// One heavy crash as the ball reaches the pins, under the pin-by-pin sounds from PinAudio.
+        /// A faster ball hits harder. Recording only: with no clip in the slot, nothing plays.
+        /// </summary>
+        void OnHitPins()
+        {
+            if (!AudioManager.HasClips(Sfx.PinImpact)) return;
+            float speed = lane.ball.Body.linearVelocity.magnitude;
+            AudioManager.Play(Sfx.PinImpact, Mathf.Lerp(0.45f, 1f, Mathf.InverseLerp(3f, 9f, speed)));
+        }
 
         void OnRollScored(RollOutcome outcome)
         {

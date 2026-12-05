@@ -22,6 +22,11 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 5300657876674c568171e18ad43b9b8c, type: 3}
     - {fileID: 8300000, guid: 09bbb651e1734dbeaf30233bdaf1173e, type: 3}
+    - {fileID: 8300000, guid: c6a9df4a71fe4e488f8d724629f0a16f, type: 3}
+    - {fileID: 8300000, guid: 8102e5ec4608432c8dcc9c1eecc426ae, type: 3}
+    - {fileID: 8300000, guid: ee8d4d2781534724a20b5acfd174fce0, type: 3}
+    - {fileID: 8300000, guid: 901b6e4cc2b74dd6b587ef6224ac0c34, type: 3}
+    - {fileID: 8300000, guid: 99d44574d5bd45b6aa1a71227fefcf37, type: 3}
     volume: 1
     pitchVariation: 0.06
   pinHit:
@@ -81,3 +86,49 @@ MonoBehaviour:
     - {fileID: 8300000, guid: a58952d317f94e9ea499167ed85a13a6, type: 3}
     volume: 0.6
     pitchVariation: 0.03
+  ballRelease:
+    clips:
+    - {fileID: 8300000, guid: fbf93d36a08f4b69a90ef1382f83aedf, type: 3}
+    volume: 0.7
+    pitchVariation: 0.05
+  ballRollLoop: {fileID: 8300000, guid: 9e47781f3b6342dd813762f0b36b3e61, type: 3}
+  ballRollVolume: 0.55
+  gutter:
+    clips:
+    - {fileID: 8300000, guid: 2b75080714fa4fab81e18b399381a64f, type: 3}
+    - {fileID: 8300000, guid: e860ad4f61f842b697b0771ba4b7d28f, type: 3}
+    volume: 0.6
+    pitchVariation: 0.05
+  pinWall:
+    clips:
+    - {fileID: 8300000, guid: 190e039b9ed6448595d8e108aabdf9b4, type: 3}
+    - {fileID: 8300000, guid: a308aa95b0f4422494b3aad3fdfc7061, type: 3}
+    - {fileID: 8300000, guid: f740b671af834a0eb7fb4ceaab529bf4, type: 3}
+    - {fileID: 8300000, guid: c2955709cd9f45d98db032ad0aa8d025, type: 3}
+    volume: 0.7
+    pitchVariation: 0.06
+  pinImpact:
+    clips:
+    - {fileID: 8300000, guid: 393ba1acdacc4419ae26495dab529c89, type: 3}
+    - {fileID: 8300000, guid: 0dc0fd958aa24dcf8c5e3ff9b3fa13cf, type: 3}
+    - {fileID: 8300000, guid: ddbe94b998a34a868b2ca76b948fee59, type: 3}
+    volume: 0.45
+    pitchVariation: 0.04
+  meterLock:
+    clips:
+    - {fileID: 8300000, guid: 3cd152a1a4cb4e55b3432aee9e4f26ac, type: 3}
+    - {fileID: 8300000, guid: 126b9b7fd0a04d82b26448a84bad43fb, type: 3}
+    volume: 0.6
+    pitchVariation: 0
+  uiMove:
+    clips:
+    - {fileID: 8300000, guid: 8118e33c9cc847748870559e359959bb, type: 3}
+    - {fileID: 8300000, guid: ab35e52dfe0b4ec1a55625a6553fb759, type: 3}
+    volume: 0.4
+    pitchVariation: 0
+  uiSelect:
+    clips:
+    - {fileID: 8300000, guid: 3e1f023609ad457c9792455d2684fc5f, type: 3}
+    - {fileID: 8300000, guid: b1946209d2c74acbae9cde892cadb542, type: 3}
+    volume: 0.5
+    pitchVariation: 0
