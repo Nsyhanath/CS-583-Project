@@ -253,6 +253,21 @@ namespace StrikeZone
             return choice;
         }
 
+        /// <summary>A row the player types a short name into. Letters and numbers only, shown in capitals.</summary>
+        public MenuNameEntry NameEntry(RectTransform column, string label, string value, int maxLength, Action<string> onChange)
+        {
+            var row = Row(column, label, out _);
+            var text = Text("Value", row.transform, "", 34f, Gold, TextAlignmentOptions.Right);
+            Stretch(text.rectTransform, 0f);
+            text.rectTransform.offsetMax = new Vector2(-24f, 0f);
+            text.characterSpacing = 18f;
+
+            var entry = row.gameObject.AddComponent<MenuNameEntry>();
+            Style(entry, row);
+            entry.Setup(text, value, maxLength, onChange);
+            return entry;
+        }
+
         Image Row(RectTransform column, string label, out TextMeshProUGUI caption)
         {
             var row = Box(label, column, Color.white, true);
