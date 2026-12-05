@@ -66,7 +66,7 @@ namespace StrikeZone
         void Update()
         {
             var keyboard = Keyboard.current;
-            if (keyboard == null) return;
+            if (keyboard == null || MenuPanel.Busy) return;
             if (keyboard.iKey.wasPressedThisFrame) SetInspecting(!lane.IsInspectingScoreboard);
             if (!score.IsComplete || !keyboard.rKey.wasPressedThisFrame) return;
 

@@ -154,7 +154,7 @@ namespace StrikeZone
 
             // Space locks the placement.
             var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.spaceKey.wasPressedThisFrame) Lock(t);
+            if (!MenuPanel.Busy && keyboard != null && keyboard.spaceKey.wasPressedThisFrame) Lock(t);
         }
 
         // ------------------------------------------------------------

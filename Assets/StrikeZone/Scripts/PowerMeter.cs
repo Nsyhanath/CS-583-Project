@@ -134,7 +134,7 @@ namespace StrikeZone
 
             // Space throws the ball.
             var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.spaceKey.wasPressedThisFrame) ThrowBall();
+            if (!MenuPanel.Busy && keyboard != null && keyboard.spaceKey.wasPressedThisFrame) ThrowBall();
         }
 
         // ------------------------------------------------------------

@@ -45,7 +45,7 @@ namespace StrikeZone
         void Update()
         {
             var es = EventSystem.current;
-            if (es == null || buttons.Length == 0) return;
+            if (es == null || buttons.Length == 0 || MenuPanel.Busy) return;
 
             if (es.currentSelectedGameObject != null)
             {
@@ -77,13 +77,15 @@ namespace StrikeZone
 
         public void Choose(MenuButton button)
         {
+            if (MenuPanel.Busy) return;
             AudioManager.Play(Sfx.UiSelect);
             if (!string.IsNullOrEmpty(button.sceneToLoad) && Application.CanStreamedLevelBeLoaded(button.sceneToLoad))
             {
                 SceneManager.LoadScene(button.sceneToLoad);
                 return;
             }
-            ShowToast(button.message);
+            // A window registered under the button's name (see MenuPanel.Register), or "Coming soon!".
+            if (!MenuPanel.TryOpen(button.name)) ShowToast(button.message);
         }
 
         public void ShowToast(string message)

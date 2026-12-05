@@ -106,7 +106,7 @@ namespace StrikeZone
         static bool SkipPressed()
         {
             var keyboard = Keyboard.current;
-            return keyboard != null && (keyboard.spaceKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame);
+            return !MenuPanel.Busy && keyboard != null && (keyboard.spaceKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame);
         }
 
         void Finish()

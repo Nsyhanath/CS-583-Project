@@ -109,7 +109,7 @@ namespace StrikeZone
 
         void Update()
         {
-            if (lane == null || lane.IsInspectingScoreboard) return;
+            if (lane == null || lane.IsInspectingScoreboard || MenuPanel.Busy) return;
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.vKey.wasPressedThisFrame) SetView((CameraView)(((int)view + 1) % 3));
         }
