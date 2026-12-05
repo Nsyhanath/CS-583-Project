@@ -283,7 +283,7 @@ namespace StrikeZone.EditorTools
             var font = TMP_Settings.defaultFontAsset;
             if (font != null)
             {
-                HudText(canvasGo.transform, "Back Hint", "ESC  BACK TO TITLE",
+                HudText(canvasGo.transform, "Back Hint", "ESC  PAUSE",
                     new Vector2(0f, 0f), new Vector2(40f, 40f), TextAlignmentOptions.BottomLeft, font);
             }
 

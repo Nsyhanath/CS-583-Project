@@ -21,6 +21,7 @@ namespace StrikeZone
     {
         const string MusicVolumeKey = "StrikeZone.MusicVolume";
         const string SfxVolumeKey = "StrikeZone.SfxVolume";
+        const string AmbienceVolumeKey = "StrikeZone.AmbienceVolume";
         const string MutedKey = "StrikeZone.Muted";
         const string TitleScene = "TitleScreen";
         const string AlleyScene = "BowlingAlley";
@@ -48,6 +49,7 @@ namespace StrikeZone
         AudioListener ownListener;
         float musicVolume = 0.7f;
         float sfxVolume = 1f;
+        float ambienceVolume = 1f;
         float duck = 1f;
         float duckUntil;
         bool muted;
@@ -91,6 +93,17 @@ namespace StrikeZone
             }
         }
 
+        /// <summary>The room sound that loops under everything: the title screen hum, the alley crowd.</summary>
+        public static float AmbienceVolume
+        {
+            get => Instance != null ? Instance.ambienceVolume : PlayerPrefs.GetFloat(AmbienceVolumeKey, 1f);
+            set
+            {
+                PlayerPrefs.SetFloat(AmbienceVolumeKey, Mathf.Clamp01(value));
+                if (Instance != null) Instance.ambienceVolume = Mathf.Clamp01(value);
+            }
+        }
+
         public static bool Muted
         {
             get => Instance != null ? Instance.muted : PlayerPrefs.GetInt(MutedKey, 0) == 1;
@@ -127,6 +140,7 @@ namespace StrikeZone
 
             musicVolume = PlayerPrefs.GetFloat(MusicVolumeKey, 0.7f);
             sfxVolume = PlayerPrefs.GetFloat(SfxVolumeKey, 1f);
+            ambienceVolume = PlayerPrefs.GetFloat(AmbienceVolumeKey, 1f);
             muted = PlayerPrefs.GetInt(MutedKey, 0) == 1;
             AudioListener.volume = muted ? 0f : 1f;
 
@@ -293,7 +307,7 @@ namespace StrikeZone
             {
                 float target = i == ambienceIndex && ambience[i].clip != null ? 1f : 0f;
                 ambienceGain[i] = Mathf.MoveTowards(ambienceGain[i], target, Time.unscaledDeltaTime / AmbienceFadeSeconds);
-                ambience[i].volume = ambienceGain[i] * ambienceLevel[i] * sfxVolume;
+                ambience[i].volume = ambienceGain[i] * ambienceLevel[i] * ambienceVolume;
                 if (i != ambienceIndex && ambienceGain[i] <= 0f && ambience[i].isPlaying) ambience[i].Stop();
             }
         }
@@ -303,7 +317,8 @@ namespace StrikeZone
             UpdateAmbience();
 
             var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.mKey.wasPressedThisFrame) Muted = !muted;
+            // Not while a window is open: the player may be typing a name with an M in it.
+            if (!MenuPanel.Busy && keyboard != null && keyboard.mKey.wasPressedThisFrame) Muted = !muted;
 
             // Ease the music down while a stinger plays and back up afterwards.
             float duckTarget = Time.unscaledTime < duckUntil ? 0.3f : 1f;

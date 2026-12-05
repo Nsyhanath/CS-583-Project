@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -7,7 +6,8 @@ using UnityEngine.InputSystem;
 namespace StrikeZone
 {
     /// <summary>
-    /// Goes back to the title screen when the player presses Esc (or Start on a gamepad).
+    /// Opens the pause menu when the player presses Esc (or Start on a gamepad).
+    /// From there they can resume or go back to the title screen.
     /// </summary>
     public class ReturnToTitle : MonoBehaviour
     {
@@ -15,12 +15,8 @@ namespace StrikeZone
 
         void Update()
         {
-            if (!BackPressed()) return;
-
-            if (Application.CanStreamedLevelBeLoaded(titleScene))
-                SceneManager.LoadScene(titleScene);
-            else
-                Debug.LogWarning($"Strike Zone: '{titleScene}' isn't in the build scene list, so Esc can't open it.");
+            if (MenuPanel.Busy || !BackPressed()) return;
+            PauseMenu.Open(titleScene);
         }
 
         static bool BackPressed()

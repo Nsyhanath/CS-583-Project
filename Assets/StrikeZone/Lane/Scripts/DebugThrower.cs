@@ -45,7 +45,7 @@ namespace StrikeZone
         {
 #if ENABLE_INPUT_SYSTEM
             var k = Keyboard.current;
-            if (k == null || lane == null || lane.IsInspectingScoreboard) return;
+            if (k == null || lane == null || lane.IsInspectingScoreboard || MenuPanel.Busy) return;
 
             if (lane.State == LaneState.Ready)
             {
