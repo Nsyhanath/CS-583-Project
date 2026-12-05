@@ -17,10 +17,12 @@ namespace StrikeZone
     [RequireComponent(typeof(BowlingGame))]
     public class CelebrationDirector : MonoBehaviour
     {
-        [Tooltip("Turn off to play without celebrations.")]
+        [Tooltip("Turn off to play without celebrations. Players choose Full / Short / Off in Settings.")]
         public bool celebrationsOn = true;
         [Tooltip("Seconds before Space or Enter can skip a celebration.")]
         public float skipAfter = 0.6f;
+
+        const float ShortSeconds = 1.4f;
 
         /// <summary>True while a celebration is on screen.</summary>
         public bool Playing { get; private set; }
@@ -58,13 +60,24 @@ namespace StrikeZone
 
         void OnRollScored(RollOutcome roll)
         {
-            if (!celebrationsOn) return;
+            if (!celebrationsOn || GameSettings.Celebrations == CelebrationMode.Off) return;
 
             var queue = new List<CelebrationStyle>();
             if (CelebrationStyle.ForRoll(roll, out var style)) queue.Add(style);
             // A new high score gets its own celebration after the roll's one. A perfect game already says it all.
             if (roll.gameOver && roll.newHighScore && !roll.perfectGame) queue.Add(CelebrationStyle.HighScore(roll.total));
             if (queue.Count == 0) return;
+
+            // Short: the same celebration, cut off early.
+            if (GameSettings.Celebrations == CelebrationMode.Short)
+            {
+                for (int i = 0; i < queue.Count; i++)
+                {
+                    var brief = queue[i];
+                    brief.seconds = Mathf.Min(brief.seconds, ShortSeconds);
+                    queue[i] = brief;
+                }
+            }
 
             // Keep the fallen pins where they are until the party is over.
             float total = 0f;

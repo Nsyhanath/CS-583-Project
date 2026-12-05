@@ -128,6 +128,7 @@ namespace StrikeZone
             {
                 var events = new GameObject("Menu Input", typeof(EventSystem), typeof(InputSystemUIInputModule));
                 events.transform.SetParent(transform, false);
+                events.GetComponent<InputSystemUIInputModule>().AssignDefaultActions();
             }
 
             // Dims the game and soaks up clicks meant for what is behind.
@@ -144,7 +145,9 @@ namespace StrikeZone
             var line = Box("Title Line", window.transform, SelectedColor);
             Anchor(line.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -112f), new Vector2(-96f, 4f));
 
-            var hint = Text("Hint", window.transform, "ARROW KEYS  CHOOSE AND CHANGE   ·   ENTER  SELECT   ·   ESC  BACK", 22f, Muted, TextAlignmentOptions.Center);
+            // A narrow window only has room for the short version.
+            string keys = size.x < 900f ? "ENTER  SELECT   ·   ESC  BACK" : "ARROW KEYS  CHOOSE AND CHANGE   ·   ENTER  SELECT   ·   ESC  BACK";
+            var hint = Text("Hint", window.transform, keys, 22f, Muted, TextAlignmentOptions.Center);
             Anchor(hint.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 38f), new Vector2(0f, 36f));
 
             body = (RectTransform)new GameObject("Body", typeof(RectTransform)).transform;
