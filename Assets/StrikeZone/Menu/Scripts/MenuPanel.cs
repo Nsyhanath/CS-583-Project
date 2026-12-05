@@ -31,8 +31,8 @@ namespace StrikeZone
     {
         const float RowHeight = 58f;
 
-        static readonly Color WindowColor = new Color32(26, 18, 56, 250);
-        static readonly Color BorderColor = new Color32(255, 200, 70, 255);
+        internal static readonly Color WindowColor = new Color32(26, 18, 56, 250);
+        internal static readonly Color BorderColor = new Color32(255, 200, 70, 255);
         static readonly Color RowColor = new Color32(255, 255, 255, 18);
         static readonly Color SelectedColor = new Color32(210, 62, 130, 255);
         public static readonly Color Ink = new Color32(255, 246, 230, 255);
@@ -315,7 +315,7 @@ namespace StrikeZone
 
         // ---------- Small helpers ----------
 
-        static Image Box(string name, Transform parent, Color color, bool round = false)
+        internal static Image Box(string name, Transform parent, Color color, bool round = false)
         {
             var image = new GameObject(name, typeof(RectTransform)).AddComponent<Image>();
             image.transform.SetParent(parent, false);
@@ -329,7 +329,7 @@ namespace StrikeZone
             return image;
         }
 
-        static TextMeshProUGUI Text(string name, Transform parent, string value, float size, Color color, TextAlignmentOptions alignment)
+        internal static TextMeshProUGUI Text(string name, Transform parent, string value, float size, Color color, TextAlignmentOptions alignment)
         {
             var text = new GameObject(name, typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
             text.transform.SetParent(parent, false);
@@ -343,7 +343,7 @@ namespace StrikeZone
             return text;
         }
 
-        static void Stretch(RectTransform rect, float inset)
+        internal static void Stretch(RectTransform rect, float inset)
         {
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
@@ -351,7 +351,7 @@ namespace StrikeZone
             rect.offsetMax = Vector2.one * -inset;
         }
 
-        static void Anchor(RectTransform rect, Vector2 min, Vector2 max, Vector2 position, Vector2 size)
+        internal static void Anchor(RectTransform rect, Vector2 min, Vector2 max, Vector2 position, Vector2 size)
         {
             rect.anchorMin = min;
             rect.anchorMax = max;

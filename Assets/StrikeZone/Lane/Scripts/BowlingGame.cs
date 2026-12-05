@@ -119,9 +119,10 @@ namespace StrikeZone
             if (score.IsComplete)
             {
                 lane.FinishGame();
-                newHighScore = score.Total > highScore;
+                // A practice game (How to Play) never reaches the table.
+                newHighScore = !HowToPlay.Practice && score.Total > highScore;
                 // Saved straight away under the last name used, so it is kept even if the player quits now.
-                var entry = HighScores.Add(score.Total, strikes, spares);
+                var entry = HowToPlay.Practice ? null : HighScores.Add(score.Total, strikes, spares);
                 highScore = HighScores.Best;
                 if (entry != null) StartCoroutine(AskForName(entry));
             }
