@@ -23,7 +23,7 @@ namespace StrikeZone
     [RequireComponent(typeof(Camera))]
     public class LaneCamera : MonoBehaviour
     {
-        const string ViewKey = "StrikeZone.CameraView";
+        public const string ViewKey = "StrikeZone.CameraView";
 
         public BowlingLane lane;
 

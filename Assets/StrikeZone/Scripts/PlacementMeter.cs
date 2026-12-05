@@ -144,7 +144,7 @@ namespace StrikeZone
 
             // Move the timer forward. A ball with lower Control (heavier) makes the meter faster.
             float control = lane.CurrentBall != null ? lane.CurrentBall.control : 1f;
-            timer += Time.deltaTime * sweepsPerSecond / control;
+            timer += Time.deltaTime * sweepsPerSecond * GameSettings.MeterSpeedScale / control;
 
             // PingPong counts 0 up to 1, then back down to 0, over and over.
             float t = Mathf.PingPong(timer, 1f); // 0 = left end of the bar, 1 = right end

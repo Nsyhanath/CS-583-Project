@@ -51,6 +51,16 @@ namespace StrikeZone
         /// <summary>Ends a hold early, for example when the player skips a celebration.</summary>
         public void ReleasePinsetter() => pinsetterHoldUntil = 0f;
 
+        /// <summary>Forgets the best score, on disk and on the TVs. Settings › Data uses this.</summary>
+        public static void ClearHighScore()
+        {
+            PlayerPrefs.DeleteKey(HighScoreKey);
+            var game = FindAnyObjectByType<BowlingGame>();
+            if (game == null) return;
+            game.highScore = 0;
+            game.RefreshScorebug();
+        }
+
         void Awake() => lane = GetComponent<BowlingLane>();
         void OnEnable() => lane.ThrowResolved += OnThrowResolved;
         void OnDisable() => lane.ThrowResolved -= OnThrowResolved;

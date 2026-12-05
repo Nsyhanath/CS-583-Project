@@ -127,7 +127,7 @@ namespace StrikeZone
 
             // Move the timer forward. A ball with lower Control (heavier) fills faster.
             float control = lane.CurrentBall != null ? lane.CurrentBall.control : 1f;
-            timer += Time.deltaTime * fillsPerSecond / control;
+            timer += Time.deltaTime * fillsPerSecond * GameSettings.MeterSpeedScale / control;
 
             // PingPong counts 0 up to 1, then back down to 0, over and over.
             SetFill(Mathf.PingPong(timer, 1f));
