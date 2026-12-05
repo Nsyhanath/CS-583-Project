@@ -21,7 +21,9 @@ From [Freesound](https://freesound.org), licensed Creative Commons 0 (public dom
 
 Everything else (the pinsetter and the strike, spare, gutter and game-over stingers) is synthesized in code (`Scripts/PlaceholderSounds.cs`).
 
-Sample pack supplied by the team — **source and licence still to be filled in here**:
+From Wii Sports (Nintendo), via The Spriters Resource — https://sounds.spriters-resource.com/wii/wiisports/asset/422503/
+**These are Nintendo's copyrighted sounds, used without a licence** for a non-commercial class project.
+Replace them before the game is shared any more widely:
 
 | File | Used for |
 | --- | --- |
