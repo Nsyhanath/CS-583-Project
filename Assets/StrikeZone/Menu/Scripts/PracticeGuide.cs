@@ -17,7 +17,7 @@ namespace StrikeZone
     /// </summary>
     public sealed class PracticeGuide : MonoBehaviour
     {
-        const int Steps = 5;
+        const int Steps = 6;
 
         BowlingGame game;
         BowlingLane lane;
@@ -77,12 +77,18 @@ namespace StrikeZone
             yield return new WaitUntil(() => placement.Locked);
 
             Show(2, "SET YOUR SHOT",
-                "Pick your arrow, rotation, tilt and speed with the <color=#FFC846>ARROW KEYS</color>.\n\n" +
-                "Press <color=#FFC846>SPACE</color> to throw. If speed is TIMED, the power bar starts and a second press throws.",
+                "Pick your arrow, rotation and tilt with the <color=#FFC846>ARROW KEYS</color>.\n\n" +
+                "Press <color=#FFC846>SPACE</color> to start the power bar.",
                 () => ScreenRect(power.Shot.Panel));
+            yield return new WaitUntil(() => power.Charging || lane.State != LaneState.Ready);
+
+            Show(3, "POWER",
+                "The power bar fills and empties.\n\n" +
+                "Press <color=#FFC846>SPACE</color> to throw. The fuller the bar, the faster the ball.",
+                () => ScreenRect((RectTransform)power.fill.parent));
             yield return new WaitUntil(() => lane.State != LaneState.Ready);
 
-            Show(3, "STEER",
+            Show(4, "STEER",
                 "The ball is away!\n\nHold <color=#FFC846>A</color> or <color=#FFC846>D</color> to nudge it left or right while it rolls.",
                 null);
             yield return new WaitUntil(() => rolls >= 1);
@@ -90,14 +96,14 @@ namespace StrikeZone
             string result = lastRoll.kind == RollKind.Strike ? "A strike: all ten with one ball!"
                 : lastRoll.kind == RollKind.Gutter ? "Into the gutter. It happens to everyone."
                 : lastRoll.pins + (lastRoll.pins == 1 ? " pin down." : " pins down.");
-            Show(4, "SCORE",
+            Show(5, "SCORE",
                 result + " Your score is on the TV over your lane. Press <color=#FFC846>I</color> for a closer look.\n\n" +
                 "All ten with the first ball is a <color=#FFC846>STRIKE</color>. Clearing the rest with the second is a <color=#FFC846>SPARE</color>. Both earn bonus pins from your next throws.",
                 TvRect);
             yield return new WaitForSeconds(4f);
             yield return new WaitUntil(() => lane.State == LaneState.Ready && !Celebrating);
 
-            Show(5, "MORE CONTROLS",
+            Show(6, "MORE CONTROLS",
                 "Try these before your next throw:\n\n" +
                 "<color=#FFC846>1  2  3</color>   Lighter or heavier ball\n" +
                 "<color=#FFC846>V</color>   Change camera\n\n" +

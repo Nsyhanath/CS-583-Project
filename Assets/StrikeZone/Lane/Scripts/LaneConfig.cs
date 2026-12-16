@@ -19,14 +19,14 @@ namespace StrikeZone
         public float rowSpacing = 0.26397f;
         public float ballRadius = 0.109f;
         public float ballStartZ = -0.3f;
-        [Tooltip("Board 10 + straight + hook 0.8 lands near the 1-3 pocket.")]
+        [Tooltip("Right hander: stand 12, aim at the 10 arrow, 55° rotation, 7.5 m/s lands near the 1-3 pocket.")]
         [Range(1, 39)] public int startBoard = 10;
 
         [Header("Hook and steering")]
         [Tooltip("Hook force starts once the ball passes this Z.")]
         public float breakpointZ = 11f;
         [Tooltip("Sideways acceleration at hook = 1, m/s².")]
-        public float hookAccel = 1.1f;
+        public float hookAccel = 1.8f;
         [Tooltip("The hook force fades in over this distance past the breakpoint, in meters. 0 = all at once.")]
         public float hookRampLength = 2f;
         [Tooltip("Steering stops working once the ball passes this Z (about 2/3 down the lane).")]

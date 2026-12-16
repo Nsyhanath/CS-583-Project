@@ -33,7 +33,7 @@ Strike Zone is a game that puts a twist on bowling. Although there exists bowlin
 
 **How to Play (Bowling Alley):**
 1. **Placement:** A marker slides across the bar at the bottom of the screen and the ball slides along the foul line with it. Press **Space** to lock where the ball starts. Green is the center of the lane, then orange, then red on the outside.
-2. **Shot setup:** Pick a target arrow, rotation (how much it hooks), tilt (how long it skids first) and speed. **Up / Down** picks a row, **Left / Right** changes it, **Space** throws. If speed is set to TIMED, a bar at the lower left fills and empties, and a second **Space** throws.
+2. **Shot setup:** Pick a target arrow, rotation (how much it hooks) and tilt (how long it skids first). Use the hand button (or **H**) to bowl right or left handed. **Up / Down** picks a row, **Left / Right** changes it, **Space** confirms. A bar at the lower left then fills and empties; press **Space** again to throw. The higher it is, the faster the ball goes.
 3. **While rolling:** Hold **A** or **D** to steer the ball a little before it reaches the arrows.
 4. **Scoring:** The TV to the right of the lane shows all 10 frames, the current score, and the best completed game on this device. Press **I** to inspect the TV and **I** again to return to the lane. The game ends after 10 frames, including any bonus balls earned in the tenth. Press **R** at game over to play again.
 5. **Camera:** Press **V** to switch between Bowler POV (behind the ball), Audience POV (a raised seat that pans and zooms with the ball) and Ball POV (riding on the ball). The choice is remembered. A strike gets a slow orbit around the pin deck.

@@ -20,8 +20,8 @@ namespace StrikeZone
     ///   4. On Space, power picks a speed inside the current ball's speed range and we call lane.Throw().
     ///
     /// Aim, hook and speed:
-    ///   Before the bar starts, ShotSetup lets the player pick the arrow, rotation, tilt and speed.
-    ///   The bar only runs if they choose TIMED speed.
+    ///   Before the bar starts, ShotSetup lets the player pick the arrow, rotation and tilt.
+    ///   The bar then sets the speed.
     ///
     /// How it connects to the rest of the game:
     ///   Uses BowlingLane (Throw, State, CurrentBall) and reads PlacementMeter.Locked.
@@ -86,7 +86,7 @@ namespace StrikeZone
         Image fillImage;
         RawImage fillRaw;
 
-        /// <summary>The arrow, rotation, tilt and speed picker that runs before the bar.</summary>
+        /// <summary>The arrow, rotation and tilt picker that runs before the bar.</summary>
         public ShotSetup Shot { get; private set; }
 
         // Fades the whole bar in and out. A CanvasGroup's alpha applies to every UI child at once.
@@ -125,14 +125,12 @@ namespace StrikeZone
             Shot.SetVisible(!lane.IsInspectingScoreboard);
             if (lane.IsInspectingScoreboard) return;
 
-            // Arrow, rotation, tilt and speed come first.
+            // Arrow, rotation and tilt come first.
             if (!Shot.Confirmed)
             {
                 Shot.Edit();
-                if (Shot.Confirmed && !Shot.Timed) Release(Shot.Speed);
                 return;
             }
-            if (!Shot.Timed) return;
 
             // Placement just locked: start filling. We return here so the same Space press
             // that locked the placement doesn't also count as the power press.

@@ -8,49 +8,55 @@ namespace StrikeZone
     /// <summary>
     /// SHOT SETUP (between the placement and power steps of a throw)
     ///
-    /// The player picks a target arrow, axis rotation, axis tilt and speed. Up/Down picks a row,
-    /// Left/Right changes it, Space confirms. A line on the lane shows where the ball is aimed.
+    /// The player picks a target arrow, axis rotation and axis tilt. Up/Down picks a row,
+    /// Left/Right changes it, Space confirms and starts the
+    /// power meter, which sets the speed. A line on the lane shows where the ball is aimed.
+    ///
+    /// A button (or H) switches between right and left handed. Arrows, boards and rotation are all
+    /// counted from the player's own side, so the same settings give a mirror-image shot.
     ///
     ///   Arrow    - sets the launch angle so the ball rolls over that arrow.
-    ///   Rotation - how much the ball hooks. 0 = straight, positive hooks left, negative hooks right.
+    ///   Rotation - how much the ball hooks. 0 = straight. Positive hooks left for a right hander
+    ///              and right for a left hander; negative is a backup ball.
     ///   Tilt     - how long the ball skids before it hooks. More tilt = later break.
-    ///   Speed    - a set speed, or TIMED to use the power meter.
     ///
     /// PowerMeter creates and drives this, so nothing needs adding to the scene.
     /// Choices are remembered from throw to throw.
     /// </summary>
     public class ShotSetup : MonoBehaviour
     {
-        const float MphPerMs = 2.23694f;
-        const float SpeedStep = 0.25f;      // m/s, about half a mph
         const float RotationStep = 5f;
         const float TiltStep = 1f;
         const float MetersPerTiltDegree = 0.1f;
         const float NeutralTilt = 15f;      // breaks at LaneConfig.breakpointZ
-        const int Rows = 4;
+        const int Rows = 3;
+        const string HandKey = "StrikeZone.LeftHanded";
 
         /// <summary>True once the player has pressed Space for this throw.</summary>
         public bool Confirmed { get; private set; }
-        /// <summary>True if speed should come from the power meter.</summary>
-        public bool Timed { get; private set; }
-        public float Speed { get; private set; } = 7.5f;
         public float Rotation { get; private set; } = 55f;
         public float Tilt { get; private set; } = NeutralTilt;
-        public float Hook => Mathf.Sin(Rotation * Mathf.Deg2Rad);
+        /// <summary>Remembered between games.</summary>
+        public bool LeftHanded { get; private set; }
+        /// <summary>Hook for ThrowParams: positive curves left.</summary>
+        public float Hook => Mathf.Sin(Rotation * Mathf.Deg2Rad) * (LeftHanded ? -1f : 1f);
         public float BreakpointShift => (Tilt - NeutralTilt) * MetersPerTiltDegree;
         public RectTransform Panel { get; private set; }
 
         BowlingLane lane;
-        int arrowBoard;     // 5, 10 ... 35. 0 = not chosen yet
+        int arrow;          // 5, 10 ... 35, counted from the player's side. 0 = not chosen yet
         int row;
         bool showing;
         Canvas canvas;
         TextMeshProUGUI text;
         LineRenderer guide;
+        RectTransform handButton;
+        TextMeshProUGUI handText;
 
         public void Init(BowlingLane owner)
         {
             lane = owner;
+            LeftHanded = PlayerPrefs.GetInt(HandKey, 0) == 1;
             Build();
             SetShown(false);
         }
@@ -61,7 +67,7 @@ namespace StrikeZone
             get
             {
                 Vector3 from = lane.ball.transform.position;
-                Vector3 to = ArrowPoint(arrowBoard);
+                Vector3 to = ArrowPoint(Mirror(arrow));
                 return Mathf.Atan2(to.x - from.x, to.z - from.z) * Mathf.Rad2Deg;
             }
         }
@@ -73,7 +79,7 @@ namespace StrikeZone
             if (!showing)
             {
                 // Until the player picks one, use the arrow closest to straight ahead.
-                if (arrowBoard == 0) arrowBoard = Mathf.Clamp(Mathf.RoundToInt(lane.Board / 5f) * 5, 5, 35);
+                if (arrow == 0) arrow = Mathf.Clamp(Mathf.RoundToInt(Mirror(lane.Board) / 5f) * 5, 5, 35);
                 SetShown(true);
                 Refresh();
                 return;
@@ -86,6 +92,11 @@ namespace StrikeZone
             if (k.downArrowKey.wasPressedThisFrame) row = (row + 1) % Rows;
             if (k.leftArrowKey.wasPressedThisFrame) Change(-1);
             if (k.rightArrowKey.wasPressedThisFrame) Change(1);
+
+            var mouse = Mouse.current;
+            bool clicked = mouse != null && mouse.leftButton.wasPressedThisFrame &&
+                           RectTransformUtility.RectangleContainsScreenPoint(handButton, mouse.position.ReadValue());
+            if (clicked || k.hKey.wasPressedThisFrame) SwitchHand();
             Refresh();
 
             if (k.spaceKey.wasPressedThisFrame)
@@ -111,23 +122,24 @@ namespace StrikeZone
 
         void Change(int direction)
         {
-            Vector2 range = SpeedRange;
             switch (row)
             {
-                // Right moves the target to the right, which is a lower board number.
-                case 0: arrowBoard = Mathf.Clamp(arrowBoard - direction * 5, 5, 35); break;
+                // Right moves the target to the right: a lower number for a right hander, higher for a left.
+                case 0: arrow = Mathf.Clamp(arrow + direction * (LeftHanded ? 5 : -5), 5, 35); break;
                 case 1: Rotation = Mathf.Clamp(Rotation + direction * RotationStep, -90f, 90f); break;
                 case 2: Tilt = Mathf.Clamp(Tilt + direction * TiltStep, 0f, 30f); break;
-                case 3:
-                    // TIMED sits one step below the slowest speed.
-                    if (Timed) Timed = direction < 0;
-                    else if (direction < 0 && Speed <= range.x + 0.001f) Timed = true;
-                    else Speed = Mathf.Clamp(Speed + direction * SpeedStep, range.x, range.y);
-                    break;
             }
         }
 
-        Vector2 SpeedRange => lane.CurrentBall != null ? lane.CurrentBall.speedRange : new Vector2(6f, 8.5f);
+        /// <summary>Converts between lane boards (counted from the right) and the player's own count.</summary>
+        int Mirror(int board) => LeftHanded ? lane.config.boardCount + 1 - board : board;
+
+        void SwitchHand()
+        {
+            LeftHanded = !LeftHanded;
+            PlayerPrefs.SetInt(HandKey, LeftHanded ? 1 : 0);
+            Refresh();
+        }
 
         Vector3 ArrowPoint(int board)
         {
@@ -138,25 +150,22 @@ namespace StrikeZone
 
         void Refresh()
         {
-            // A ball change can move the speed range.
-            Vector2 range = SpeedRange;
-            Speed = Mathf.Clamp(Speed, range.x, range.y);
-
             canvas.enabled = true;
-            string curve = Rotation > 0f ? "hooks left" : Rotation < 0f ? "hooks right" : "straight";
+            string curve = Hook > 0f ? "hooks left" : Hook < 0f ? "hooks right" : "straight";
+            handText.text = (LeftHanded ? "LEFT HANDED" : "RIGHT HANDED") + "   (H)";
             text.text =
                 "<color=#FFC846>SET YOUR SHOT</color>\n" +
-                Line(0, "Arrow", "board " + arrowBoard) +
+                "<size=80%>Standing on board " + Mirror(lane.Board) + "</size>\n" +
+                Line(0, "Arrow", "board " + arrow) +
                 Line(1, "Rotation", Mathf.Abs(Rotation).ToString("0") + "°  " + curve) +
                 Line(2, "Tilt", Tilt.ToString("0") + "°") +
-                Line(3, "Speed", Timed ? "TIMED (power meter)" : (Speed * MphPerMs).ToString("0.0") + " mph") +
-                "<size=70%>Up/Down pick   Left/Right change   SPACE " + (Timed ? "start meter" : "throw") + "</size>";
+                "<size=70%>Up/Down pick   Left/Right change   SPACE start meter</size>";
 
             guide.enabled = true;
             Vector3 from = lane.ball.transform.position;
             from.y = 0.005f;
             guide.SetPosition(0, from);
-            guide.SetPosition(1, ArrowPoint(arrowBoard));
+            guide.SetPosition(1, ArrowPoint(Mirror(arrow)));
         }
 
         string Line(int index, string label, string value)
@@ -187,11 +196,19 @@ namespace StrikeZone
             var box = MenuPanel.Box("Panel", root.transform, MenuPanel.WindowColor, true);
             Panel = box.rectTransform;
             Panel.pivot = new Vector2(1f, 0f);
-            MenuPanel.Anchor(Panel, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-40f, 40f), new Vector2(540f, 290f));
+            MenuPanel.Anchor(Panel, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-40f, 40f), new Vector2(540f, 340f));
 
             text = MenuPanel.Text("Rows", box.transform, "", 28f, MenuPanel.Ink, TextAlignmentOptions.TopLeft);
             text.fontStyle = FontStyles.Normal;
             MenuPanel.Stretch(text.rectTransform, 24f);
+
+            // The right/left hand button along the bottom of the panel. Clicks are checked in Edit().
+            var button = MenuPanel.Box("Hand Button", box.transform, MenuPanel.BorderColor, true);
+            handButton = button.rectTransform;
+            handButton.pivot = new Vector2(0.5f, 0f);
+            MenuPanel.Anchor(handButton, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 20f), new Vector2(360f, 50f));
+            handText = MenuPanel.Text("Label", button.transform, "", 24f, MenuPanel.WindowColor, TextAlignmentOptions.Center);
+            MenuPanel.Stretch(handText.rectTransform, 0f);
 
             guide = new GameObject("Aim Line").AddComponent<LineRenderer>();
             guide.material = new Material(Shader.Find("Sprites/Default"));
