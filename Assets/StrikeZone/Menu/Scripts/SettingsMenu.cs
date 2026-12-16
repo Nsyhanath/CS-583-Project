@@ -15,7 +15,8 @@ namespace StrikeZone
 
         internal const string Controls =
             "<color=#FFC846>SPACE</color>   Lock position, then throw\n" +
-            "<color=#FFC846>ARROWS</color>   Set arrow, rotation, tilt, speed\n" +
+            "<color=#FFC846>ARROWS</color>   Set arrow, rotation, tilt\n" +
+            "<color=#FFC846>H</color>   Right or left handed\n" +
             "<color=#FFC846>A  D</color>   Nudge the ball as it rolls\n" +
             "<color=#FFC846>1  2  3</color>   Pick a ball weight\n" +
             "<color=#FFC846>V</color>   Change camera\n" +
@@ -57,7 +58,7 @@ namespace StrikeZone
                 var right = panel.Column();
 
                 panel.Header(right, "CONTROLS");
-                var controls = panel.Label(right, Controls, 25f, 318f);
+                var controls = panel.Label(right, Controls, 25f, 354f);
                 controls.alignment = TextAlignmentOptions.TopLeft;
                 controls.lineSpacing = 22f;
 

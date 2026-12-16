@@ -268,10 +268,10 @@ lane.ThrowResolved += r =>
 ### 7.2 Hook and steering (applied in `FixedUpdate` as sideways force)
 | Force | When | Strength |
 |---|---|---|
-| **Hook** | Ball z between `BreakpointZ` (11.0) and `HeadPinZ` | `hook × HookAccel (1.1 m/s²) × spec.hookStrength`, faded in over `HookRampLength` (2 m) |
+| **Hook** | Ball z between `BreakpointZ` (11.0) and `HeadPinZ` | `hook × HookAccel (1.8 m/s²) × spec.hookStrength`, faded in over `HookRampLength` (2 m) |
 | **Steer** | Ball z < `SteerLimitZ` (12.2, about 2/3 of the lane) | `input × SteerAccel (0.8 m/s²) × spec.control` |
 
-At 7.5 m/s, a 0.8 hook moves the ball about 0.21 m (about 8 boards) and gives an entry angle of about 4°. Slower throws hook more. These are calculated figures that still need checking in Play mode. This fakes the hook on purpose; don't simulate oil friction.
+At 7.5 m/s, a 0.8 hook moves the ball about 0.36 m (about 13 boards) and gives an entry angle of about 6°. Slower throws hook more. These are calculated figures that still need checking in Play mode. This fakes the hook on purpose; don't simulate oil friction.
 
 ### 7.3 Gutter
 If the ball center gets past `|x| > HalfLaneWidth` before `z = HeadPinZ`, the ball is in the gutter:

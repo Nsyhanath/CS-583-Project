@@ -23,7 +23,7 @@ MonoBehaviour:
   ballStartZ: -0.3
   startBoard: 10
   breakpointZ: 11
-  hookAccel: 1.1
+  hookAccel: 1.8
   hookRampLength: 2
   steerLimitZ: 12.2
   steerAccel: 0.8
