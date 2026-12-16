@@ -24,6 +24,8 @@ namespace StrikeZone
         public float angleDeg;
         /// <summary>-1..1. Back-end curve. Positive curves left (a right-hander's hook).</summary>
         public float hook;
+        /// <summary>Meters added to LaneConfig.breakpointZ. Positive = the ball skids longer before hooking.</summary>
+        public float breakpointShift;
     }
 
     /// <summary>Reported once per throw by BowlingLane.ThrowResolved.</summary>

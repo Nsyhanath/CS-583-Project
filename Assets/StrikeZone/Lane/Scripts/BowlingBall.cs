@@ -27,6 +27,7 @@ namespace StrikeZone
 
         float hook;
         float steer;
+        float breakpoint;
         int gutterSide;
 
         void Awake()
@@ -69,6 +70,7 @@ namespace StrikeZone
             Vector3 dir = Quaternion.Euler(0f, p.angleDeg, 0f) * Vector3.forward;
 
             hook = Mathf.Clamp(p.hook, -1f, 1f);
+            breakpoint = config.breakpointZ + p.breakpointShift;
             steer = 0f;
             InGutter = false;
             InPit = false;
@@ -113,7 +115,12 @@ namespace StrikeZone
             float hookStrength = Spec != null ? Spec.hookStrength : 1f;
             float control = Spec != null ? Spec.control : 1f;
             float accel = 0f;
-            if (pos.z > config.breakpointZ && pos.z < config.headPinZ) accel -= hook * config.hookAccel * hookStrength;
+            if (pos.z > breakpoint && pos.z < config.headPinZ)
+            {
+                // Fade the hook in so the ball bends into its break instead of kinking.
+                float t = config.hookRampLength > 0f ? Mathf.Clamp01((pos.z - breakpoint) / config.hookRampLength) : 1f;
+                accel -= hook * config.hookAccel * hookStrength * Mathf.SmoothStep(0f, 1f, t);
+            }
             if (pos.z < config.steerLimitZ) accel += steer * config.steerAccel * control;
             if (accel != 0f) Body.AddForce(Vector3.right * accel, ForceMode.Acceleration);
         }
