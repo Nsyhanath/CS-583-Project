@@ -19,9 +19,9 @@ namespace StrikeZone
     ///   3. The fill image is stretched to that height (power 0.5 = half full).
     ///   4. On Space, power picks a speed inside the current ball's speed range and we call lane.Throw().
     ///
-    /// Angle and hook:
-    ///   There is no aim or hook meter yet, so for now we borrow the angle and hook values
-    ///   from DebugThrower's Inspector. A future meter can replace GetAngle() and GetHook().
+    /// Aim, hook and speed:
+    ///   Before the bar starts, ShotSetup lets the player pick the arrow, rotation, tilt and speed.
+    ///   The bar only runs if they choose TIMED speed.
     ///
     /// How it connects to the rest of the game:
     ///   Uses BowlingLane (Throw, State, CurrentBall) and reads PlacementMeter.Locked.
@@ -49,7 +49,7 @@ namespace StrikeZone
         [Tooltip("The placement meter. The power meter starts once this one is locked.")]
         public PlacementMeter placementMeter;
 
-        [Tooltip("Provides the launch angle and hook.")]
+        [Tooltip("Turned off for release input while this meter runs.")]
         public DebugThrower debugThrower;
 
         [Tooltip("The colored image inside the bar that grows and shrinks. Set its Pivot Y to 0.")]
@@ -86,6 +86,9 @@ namespace StrikeZone
         Image fillImage;
         RawImage fillRaw;
 
+        /// <summary>The arrow, rotation, tilt and speed picker that runs before the bar.</summary>
+        public ShotSetup Shot { get; private set; }
+
         // Fades the whole bar in and out. A CanvasGroup's alpha applies to every UI child at once.
         CanvasGroup group;
 
@@ -105,6 +108,9 @@ namespace StrikeZone
 
             SetFill(0f);
             SetVisible(false);
+
+            Shot = gameObject.AddComponent<ShotSetup>();
+            Shot.Init(lane);
         }
 
         void Update()
@@ -112,10 +118,21 @@ namespace StrikeZone
             if (!placementMeter.Locked || lane.State != LaneState.Ready)
             {
                 if (Charging) StopCharging();
+                Shot.Hide();
                 return;
             }
 
+            Shot.SetVisible(!lane.IsInspectingScoreboard);
             if (lane.IsInspectingScoreboard) return;
+
+            // Arrow, rotation, tilt and speed come first.
+            if (!Shot.Confirmed)
+            {
+                Shot.Edit();
+                if (Shot.Confirmed && !Shot.Timed) Release(Shot.Speed);
+                return;
+            }
+            if (!Shot.Timed) return;
 
             // Placement just locked: start filling. We return here so the same Space press
             // that locked the placement doesn't also count as the power press.
@@ -169,16 +186,19 @@ namespace StrikeZone
             Vector2 range = lane.CurrentBall != null ? lane.CurrentBall.speedRange : new Vector2(6f, 8.5f);
             float speed = Mathf.Lerp(range.x, range.y, Power);
 
-            lane.Throw(new ThrowParams { speed = speed, angleDeg = GetAngle(), hook = GetHook() });
-
-            Debug.Log($"Thrown: power {Power:P0}, speed {speed:0.00} m/s");
+            Release(speed);
         }
 
-        /// <summary>Launch angle in degrees. Borrowed from DebugThrower until the aim meter exists.</summary>
-        float GetAngle() => debugThrower != null ? debugThrower.angleDeg : 0f;
-
-        /// <summary>Hook amount from -1 to 1. Borrowed from DebugThrower until the hook meter exists.</summary>
-        float GetHook() => debugThrower != null ? debugThrower.hook : 0f;
+        void Release(float speed)
+        {
+            lane.Throw(new ThrowParams
+            {
+                speed = speed,
+                angleDeg = Shot.AngleDeg,
+                hook = Shot.Hook,
+                breakpointShift = Shot.BreakpointShift,
+            });
+        }
 
         /// <summary>Shows the bar at a power level and colors it.</summary>
         void SetFill(float power)

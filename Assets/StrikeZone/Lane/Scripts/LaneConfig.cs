@@ -26,7 +26,9 @@ namespace StrikeZone
         [Tooltip("Hook force starts once the ball passes this Z.")]
         public float breakpointZ = 11f;
         [Tooltip("Sideways acceleration at hook = 1, m/s².")]
-        public float hookAccel = 0.6f;
+        public float hookAccel = 1.1f;
+        [Tooltip("The hook force fades in over this distance past the breakpoint, in meters. 0 = all at once.")]
+        public float hookRampLength = 2f;
         [Tooltip("Steering stops working once the ball passes this Z (about 2/3 down the lane).")]
         public float steerLimitZ = 12.2f;
         [Tooltip("Sideways acceleration at full steer, m/s².")]

@@ -76,10 +76,10 @@ namespace StrikeZone
                 () => ScreenRect(placement.bar));
             yield return new WaitUntil(() => placement.Locked);
 
-            Show(2, "POWER",
-                "Now the power bar fills and empties.\n\n" +
-                "Press <color=#FFC846>SPACE</color> to throw. The fuller the bar, the faster the ball.",
-                () => ScreenRect((RectTransform)power.fill.parent));
+            Show(2, "SET YOUR SHOT",
+                "Pick your arrow, rotation, tilt and speed with the <color=#FFC846>ARROW KEYS</color>.\n\n" +
+                "Press <color=#FFC846>SPACE</color> to throw. If speed is TIMED, the power bar starts and a second press throws.",
+                () => ScreenRect(power.Shot.Panel));
             yield return new WaitUntil(() => lane.State != LaneState.Ready);
 
             Show(3, "STEER",
@@ -99,7 +99,6 @@ namespace StrikeZone
 
             Show(5, "MORE CONTROLS",
                 "Try these before your next throw:\n\n" +
-                "<color=#FFC846>Q  E</color>   Less or more hook (curve)\n" +
                 "<color=#FFC846>1  2  3</color>   Lighter or heavier ball\n" +
                 "<color=#FFC846>V</color>   Change camera\n\n" +
                 "Then aim and throw again.",
